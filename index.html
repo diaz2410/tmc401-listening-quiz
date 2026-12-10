@@ -519,9 +519,56 @@
     margin-bottom: 14px;
     display: none;
   }
+
+  .name-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.55);
+    backdrop-filter: blur(4px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 200;
+    padding: 20px;
+  }
+  .name-modal-backdrop.open { display: flex; }
+  .name-modal {
+    background: var(--surface);
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    box-shadow: 0 20px 50px rgba(15, 23, 42, 0.2);
+    max-width: 420px;
+    width: 100%;
+    padding: 24px;
+  }
+  .name-modal h2 { margin: 0 0 6px; font-size: 1.15rem; }
+  .name-modal p { margin: 0 0 14px; font-size: 0.86rem; color: var(--muted); }
+  .name-modal input {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    font: inherit;
+    font-size: 0.95rem;
+    margin-bottom: 12px;
+  }
+  .name-modal input:focus { outline: none; border-color: var(--primary); }
+  .pill.user-pill { cursor: pointer; background: var(--primary-soft); border-color: #bfdbfe; color: var(--primary); }
+  .pill.user-pill:hover { background: #dbeafe; }
 </style>
 </head>
 <body>
+
+<div class="name-modal-backdrop" id="nameModal">
+  <div class="name-modal">
+    <h2>Welcome to TMC401 Listening Mock Quiz</h2>
+    <p>Enter your name (or nickname) before starting so your attempt and score can be recorded.</p>
+    <form id="nameForm">
+      <input type="text" id="studentNameInput" placeholder="e.g. Ali / Nurul / Matrix No." maxlength="60" required autocomplete="name" />
+      <button type="submit" class="btn btn-primary" style="width:100%; padding:10px;">Start Quiz</button>
+    </form>
+  </div>
+</div>
 
 <header>
   <div class="header-inner">
@@ -530,6 +577,7 @@
       <p>Chapters 1–4 · 30 Questions (Sections A–E) · Real Spoken Mandarin Audio</p>
     </div>
     <div class="top-controls">
+      <button type="button" class="pill user-pill" id="userPill" title="Click to change your name">👤 Guest</button>
       <span class="pill" id="progressPill">0 / 30 Answered</span>
       <span class="pill timer" id="timerPill">50:00</span>
       <button class="btn btn-sm" id="timerToggleBtn">Start Timer</button>
@@ -636,6 +684,13 @@
 </main>
 
 <script>
+// ============================================================================
+// GOOGLE SHEETS ATTEMPT TRACKER CONFIG
+// Paste your Google Apps Script Web App URL inside the quotes below:
+// Example: const TRACKER_URL = "https://script.google.com/macros/s/AKfycb.../exec";
+// ============================================================================
+const TRACKER_URL = "https://script.google.com/a/macros/student.uitm.edu.my/s/AKfycbxMfdlK6GAgyEcLHr1-wVfc_nOg3Z3Fq46A9v_5n52vyFZs4YmCAzwy_TAwEitOR3r9/exec";
+
 // ============================================================================
 // QUESTION SETS (TMC401 Chapters 1–4)
 // ============================================================================
@@ -1686,6 +1741,7 @@ function renderScorePanel() {
           <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; opacity:0.85;">${getCurrentSet().name} — Result</div>
           <div class="score-big">${totalCorrect} / ${qs.length} <span style="font-size:1.2rem; font-weight:600; opacity:0.9;">(${pct}%)</span></div>
           <div style="font-size:0.88rem; margin-top:4px; opacity:0.95;">${verdict}</div>
+          ${TRACKER_URL ? `<div style="font-size:0.78rem; margin-top:6px; opacity:0.88;">✓ Attempt recorded for <strong>${escapeHtml(state.studentName || "Guest")}</strong></div>` : ""}
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           ${state.wrongIds.size > 0 ? `<button class="btn btn-sm" id="scoreRetryBtn">Retry ${state.wrongIds.size} Missed Qs</button>` : ""}
@@ -2021,8 +2077,25 @@ function submitExam() {
   }
   state.submitted = true;
   state.wrongIds = new Set();
+  let totalCorrect = 0;
+  const secScores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
   qs.forEach(q => {
-    if (state.answers[q.id] !== q.ans) state.wrongIds.add(q.id);
+    if (state.answers[q.id] === q.ans) {
+      totalCorrect++;
+      secScores[q.sec]++;
+    } else {
+      state.wrongIds.add(q.id);
+    }
+  });
+  sendAttemptLog("Completed", {
+    score: `${totalCorrect}/${qs.length}`,
+    percentage: `${Math.round((totalCorrect / qs.length) * 100)}%`,
+    secA: `${secScores.A}/6`,
+    secB: `${secScores.B}/6`,
+    secC: `${secScores.C}/6`,
+    secD: `${secScores.D}/6`,
+    secE: `${secScores.E}/6`,
+    answered: `${Object.keys(state.answers).length}/${qs.length}`
   });
   state.retryOnlyWrong = false;
   if (state.activeSec === "WARMUP") {
@@ -2105,6 +2178,77 @@ function syncTabs() {
 }
 
 // ============================================================================
+// STUDENT NAME & GOOGLE SHEETS LOGGING
+// ============================================================================
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;"
+  }[c]));
+}
+
+function sendAttemptLog(status, extra = {}) {
+  if (!TRACKER_URL || !TRACKER_URL.trim()) return;
+  const payload = {
+    name: state.studentName || "Guest",
+    status,
+    set: state.setId === "set1" ? "Set 1 (New Mock)" : "Set 2 (Practice PDF)",
+    mode: state.mode === "exam" ? "Exam (2x)" : "Practice",
+    score: extra.score || "-",
+    percentage: extra.percentage || "-",
+    secA: extra.secA || "-",
+    secB: extra.secB || "-",
+    secC: extra.secC || "-",
+    secD: extra.secD || "-",
+    secE: extra.secE || "-",
+    answered: extra.answered || `${Object.keys(state.answers).length}/30`
+  };
+  try {
+    fetch(TRACKER_URL.trim(), {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    }).catch(() => {});
+  } catch (_) {}
+}
+
+function updateUserPill() {
+  document.getElementById("userPill").textContent = `👤 ${state.studentName || "Set Name"}`;
+}
+
+function openNameModal(prefill = true) {
+  const input = document.getElementById("studentNameInput");
+  if (prefill && state.studentName) input.value = state.studentName;
+  document.getElementById("nameModal").classList.add("open");
+  setTimeout(() => input.focus(), 50);
+}
+
+function initStudentIdentity() {
+  let saved = "";
+  try { saved = localStorage.getItem("tmc401_student_name") || ""; } catch (_) {}
+  state.studentName = saved.trim();
+  updateUserPill();
+  if (!state.studentName) {
+    openNameModal(false);
+  } else {
+    sendAttemptLog("Started");
+  }
+}
+
+document.getElementById("userPill").onclick = () => openNameModal(true);
+
+document.getElementById("nameForm").onsubmit = e => {
+  e.preventDefault();
+  const val = document.getElementById("studentNameInput").value.trim();
+  if (!val) return;
+  state.studentName = val;
+  try { localStorage.setItem("tmc401_student_name", val); } catch (_) {}
+  updateUserPill();
+  document.getElementById("nameModal").classList.remove("open");
+  sendAttemptLog("Started");
+};
+
+// ============================================================================
 // INIT EVENTS
 // ============================================================================
 document.getElementById("setSelect").onchange = e => {
@@ -2178,6 +2322,7 @@ if (window.speechSynthesis) {
 }
 updateTimerUI();
 renderAll();
+initStudentIdentity();
 </script>
 </body>
 </html>
