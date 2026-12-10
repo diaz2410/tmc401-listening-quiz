@@ -1,0 +1,2183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="referrer" content="no-referrer" />
+<title>TMC401 Listening Test — Interactive Audio Mock Quiz</title>
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --surface-2: #f0f4fa;
+    --border: #dfe5ef;
+    --text: #182230;
+    --muted: #5b687a;
+    --primary: #2563eb;
+    --primary-hover: #1d4ed8;
+    --primary-soft: #eff6ff;
+    --success: #15803d;
+    --success-soft: #ecfdf3;
+    --danger: #b91c1c;
+    --danger-soft: #fef2f2;
+    --warn: #b45309;
+    --warn-soft: #fffbeb;
+    --radius: 14px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+  }
+
+  .header-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .brand h1 {
+    margin: 0;
+    font-size: 1.12rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .brand p {
+    margin: 2px 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .top-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    font-size: 0.83rem;
+    font-weight: 600;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .pill.timer { font-variant-numeric: tabular-nums; }
+  .pill.timer.running { background: var(--primary-soft); border-color: #bfdbfe; color: var(--primary); }
+  .pill.timer.low { background: var(--danger-soft); border-color: #fecaca; color: var(--danger); }
+
+  button, select {
+    font: inherit;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.86rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .btn:hover:not(:disabled) { background: var(--surface-2); }
+  .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-success {
+    background: var(--success);
+    color: #fff;
+    border-color: var(--success);
+  }
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: #fecaca;
+  }
+  .btn-sm { padding: 6px 10px; font-size: 0.8rem; border-radius: 8px; }
+
+  main {
+    max-width: 1120px;
+    margin: 20px auto 60px;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 920px) {
+    main { grid-template-columns: 1fr; }
+    .sidebar { order: -1; }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    padding: 18px 20px;
+    margin-bottom: 16px;
+  }
+
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+    gap: 12px;
+    align-items: end;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.76rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin-bottom: 5px;
+  }
+
+  .field select, .field input[type="range"] {
+    width: 100%;
+    padding: 7px 10px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.86rem;
+  }
+
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    width: 100%;
+  }
+  .segmented button {
+    flex: 1;
+    border: none;
+    background: transparent;
+    padding: 6px 8px;
+    border-radius: 7px;
+    font-size: 0.81rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .segmented button.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+  .tab {
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.83rem;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+  }
+
+  .section-banner {
+    background: linear-gradient(135deg, #eff6ff, #f8fafc);
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 13px 16px;
+    margin: 6px 0 14px;
+  }
+  .section-banner h2 {
+    margin: 0;
+    font-size: 1rem;
+    color: #1e3a8a;
+  }
+  .section-banner p {
+    margin: 4px 0 0;
+    font-size: 0.84rem;
+    color: #334155;
+  }
+
+  .dialogue-box {
+    background: #fefce8;
+    border: 1px solid #fde68a;
+    border-radius: 12px;
+    padding: 14px 16px;
+    margin-bottom: 14px;
+  }
+  .dialogue-box h3 {
+    margin: 0 0 6px;
+    font-size: 0.96rem;
+    color: #92400e;
+  }
+  .dialogue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s ease;
+  }
+  .q-card.speaking {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14);
+  }
+  .q-card.correct { border-color: #86efac; background: #fcfffd; }
+  .q-card.wrong { border-color: #fca5a5; background: #fffcfc; }
+
+  .q-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .q-num {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    background: var(--surface-2);
+    color: var(--muted);
+  }
+  .badge.blue { background: var(--primary-soft); color: var(--primary); }
+  .badge.green { background: var(--success-soft); color: var(--success); }
+  .badge.red { background: var(--danger-soft); color: var(--danger); }
+  .badge.warn { background: var(--warn-soft); color: var(--warn); }
+
+  .q-prompt {
+    font-size: 1.02rem;
+    font-weight: 600;
+    margin: 6px 0 12px;
+    color: var(--text);
+  }
+  .q-prompt.audio-only {
+    font-size: 0.9rem;
+    font-weight: 500;
+    color: var(--muted);
+    font-style: italic;
+  }
+
+  .audio-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+    padding: 9px 12px;
+    background: var(--surface-2);
+    border-radius: 10px;
+  }
+
+  .audio-status {
+    font-size: 0.81rem;
+    color: var(--muted);
+    margin-left: auto;
+  }
+  .audio-status.live { color: var(--primary); font-weight: 700; }
+
+  .options {
+    display: grid;
+    gap: 8px;
+  }
+  .options.two-col {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  @media (max-width: 560px) {
+    .options.two-col { grid-template-columns: 1fr; }
+  }
+
+  .opt {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.12s ease;
+    width: 100%;
+  }
+  .opt:hover:not(:disabled) { border-color: #93c5fd; background: #f8fbff; }
+  .opt.selected { border-color: var(--primary); background: var(--primary-soft); }
+  .opt.correct-ans { border-color: var(--success); background: var(--success-soft); }
+  .opt.wrong-ans { border-color: var(--danger); background: var(--danger-soft); }
+
+  .opt-letter {
+    flex: 0 0 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--surface-2);
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.84rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .opt.selected .opt-letter { background: var(--primary); color: #fff; }
+  .opt.correct-ans .opt-letter { background: var(--success); color: #fff; }
+  .opt.wrong-ans .opt-letter { background: var(--danger); color: #fff; }
+
+  .opt-text {
+    font-size: 0.92rem;
+    line-height: 1.45;
+  }
+  .pinyin { color: #1d4ed8; font-weight: 500; }
+  .bm { color: var(--muted); font-size: 0.84rem; }
+
+  .transcript-box {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    font-size: 0.86rem;
+  }
+  .transcript-box .trap {
+    margin-top: 8px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: var(--warn-soft);
+    border: 1px solid #fde68a;
+    color: #78350f;
+    font-size: 0.83rem;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: 84px;
+  }
+
+  .nav-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .nav-dot {
+    height: 32px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    color: var(--muted);
+  }
+  .nav-dot.answered { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+  .nav-dot.correct { background: var(--success-soft); border-color: #86efac; color: var(--success); }
+  .nav-dot.wrong { background: var(--danger-soft); border-color: #fca5a5; color: var(--danger); }
+
+  .scratchpad {
+    width: 100%;
+    min-height: 155px;
+    margin-top: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.82rem;
+    resize: vertical;
+    background: #fffdf7;
+  }
+
+  .score-panel {
+    background: linear-gradient(135deg, #1e3a8a, #2563eb);
+    color: #fff;
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 18px;
+  }
+  .score-top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+  }
+  .score-big {
+    font-size: 2.1rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .breakdown {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 14px;
+  }
+  @media (max-width: 600px) {
+    .breakdown { grid-template-columns: repeat(2, 1fr); }
+  }
+  .b-item {
+    background: rgba(255, 255, 255, 0.14);
+    border-radius: 10px;
+    padding: 9px 10px;
+    text-align: center;
+  }
+  .b-item strong { display: block; font-size: 1.05rem; }
+  .b-item span { font-size: 0.75rem; opacity: 0.9; }
+
+  .warmup-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+  .warmup-card {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    background: var(--surface);
+  }
+  .warmup-card h4 { margin: 0 0 8px; font-size: 0.88rem; color: #1e3a8a; }
+  .chip-list { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    padding: 5px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.8rem;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .chip:hover { background: var(--primary-soft); border-color: #93c5fd; color: var(--primary); }
+
+  .voice-warn {
+    background: var(--warn-soft);
+    border: 1px solid #fde68a;
+    color: #92400e;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 0.84rem;
+    margin-bottom: 14px;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <h1>TMC401 Listening Test — Interactive Audio Mock Quiz</h1>
+      <p>Chapters 1–4 · 30 Questions (Sections A–E) · Real Spoken Mandarin Audio</p>
+    </div>
+    <div class="top-controls">
+      <span class="pill" id="progressPill">0 / 30 Answered</span>
+      <span class="pill timer" id="timerPill">50:00</span>
+      <button class="btn btn-sm" id="timerToggleBtn">Start Timer</button>
+      <button class="btn btn-sm btn-danger" id="stopAudioBtn">Stop Audio</button>
+      <button class="btn btn-sm btn-primary" id="submitExamBtn">Submit & Grade</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="content">
+    <div class="voice-warn" id="voiceWarn"></div>
+
+    <!-- Setup Bar -->
+    <div class="card">
+      <div class="settings-grid">
+        <div class="field">
+          <label for="setSelect">Question Set</label>
+          <select id="setSelect">
+            <option value="set1">Set 1: Brand-New Mock Exam (30 Qs — Ch. 1–4)</option>
+            <option value="set2">Set 2: Official Practice PDF Audio Version (30 Qs)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>Test Mode</label>
+          <div class="segmented" id="modeSegment">
+            <button type="button" data-mode="exam" class="active" title="Each audio plays max 2 times; answers revealed after Submit">Exam (2× Audio)</button>
+            <button type="button" data-mode="practice" title="Unlimited replays + instant check & transcript toggle">Practice</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Option Visibility</label>
+          <div class="segmented" id="blindSegment">
+            <button type="button" data-blind="true" class="active" title="Hide spoken Mandarin text so you truly train your ears">Blind Audio</button>
+            <button type="button" data-blind="false" title="Show Hanzi & Pinyin on screen while listening">Show Pinyin</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="voiceSelect">Mandarin Voice</label>
+          <select id="voiceSelect"></select>
+        </div>
+
+        <div class="field">
+          <label for="speedRange">Speech Speed: <span id="speedVal">0.88x</span></label>
+          <input type="range" id="speedRange" min="0.65" max="1.15" step="0.05" value="0.88" />
+        </div>
+
+        <div class="field">
+          <label>Quick Actions</label>
+          <div style="display:flex; gap:6px;">
+            <button class="btn btn-sm" id="testVoiceBtn" style="flex:1;">Test Voice</button>
+            <button class="btn btn-sm" id="resetBtn" style="flex:1;">Reset Set</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Score Summary (shown after submit) -->
+    <div id="scoreContainer"></div>
+
+    <!-- Section Filter Tabs -->
+    <div class="tabs" id="sectionTabs">
+      <button class="tab active" data-sec="ALL">All (1–30)</button>
+      <button class="tab" data-sec="A">Sec A: Vocab (1–6)</button>
+      <button class="tab" data-sec="B">Sec B: True/False (7–12)</button>
+      <button class="tab" data-sec="C">Sec C: Translation (13–18)</button>
+      <button class="tab" data-sec="D">Sec D: Q&A (19–24)</button>
+      <button class="tab" data-sec="E">Sec E: Dialogues (25–30)</button>
+      <button class="tab" data-sec="WARMUP">Ear Warm-Up Drills</button>
+    </div>
+
+    <!-- Dynamic Questions or Warmup Container -->
+    <div id="mainContainer"></div>
+  </div>
+
+  <!-- Sidebar: Navigator + Exam Scratchpad -->
+  <aside class="sidebar">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:0.92rem;">Question Navigator</strong>
+        <span class="badge blue" id="modeBadge">Exam Mode</span>
+      </div>
+      <div class="nav-grid" id="navGrid"></div>
+      <div style="margin-top:12px; display:flex; gap:6px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" id="playCurrentSectionBtn" style="flex:1;">Auto-Play Visible</button>
+        <button class="btn btn-sm" id="retryWrongBtn" style="display:none; flex:1;">Retry Wrong</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong style="font-size:0.92rem;">Blank Paper Scratchpad</strong>
+        <button class="btn btn-sm" id="clearNotesBtn">Clear</button>
+      </div>
+      <p style="margin:4px 0 0; font-size:0.78rem; color:var(--muted);">
+        Practice your 1-sheet exam shorthand! Jot digits (<code>12:45</code>, <code>6F</code>, <code>1+1+2+1+1=6</code>) & keywords on Play 1.
+      </p>
+      <textarea class="scratchpad" id="scratchpad" placeholder="Q13: nán / 17&#10;D1: 3:15pm (1 kè), 3F, Lǐ lǎoshī meeting&#10;D2: 1+1+2+1+1 = 6"></textarea>
+    </div>
+  </aside>
+</main>
+
+<script>
+// ============================================================================
+// QUESTION SETS (TMC401 Chapters 1–4)
+// ============================================================================
+const SETS = {
+  set1: {
+    name: "Set 1: Brand-New Mock Exam (Ch. 1–4)",
+    dialogues: {
+      D1: {
+        title: "Dialog 1: Perbualan antara 陆曼 (Lùmàn - Lukman) dengan 诺拉 (Nuòlā - Nora)",
+        lines: [
+          { spk: 1, name: "陆曼 (Lùmàn)", hanzi: "诺拉，今天星期几？", pinyin: "Nuòlā, jīntiān xīngqījǐ?", bm: "Nora, hari ini hari apa?" },
+          { spk: 2, name: "诺拉 (Nuòlā)", hanzi: "今天星期四。现在几点？", pinyin: "Jīntiān xīngqīsì. Xiànzài jǐ diǎn?", bm: "Hari ini hari Khamis. Sekarang pukul berapa?" },
+          { spk: 1, name: "陆曼 (Lùmàn)", hanzi: "现在下午三点十五分。我们一起去咖啡厅喝茶吧。", pinyin: "Xiànzài xiàwǔ sān diǎn shíwǔ fēn. Wǒmen yìqǐ qù kāfēitīng hēchá ba.", bm: "Sekarang pukul 3:15 petang. Mari kita pergi ke kafe minum teh bersama-sama." },
+          { spk: 2, name: "诺拉 (Nuòlā)", hanzi: "对不起，我现在很忙。我要去三楼交功课。", pinyin: "Duìbuqǐ, wǒ xiànzài hěn máng. Wǒ yào qù sān lóu jiāo gōngkè.", bm: "Maaf, saya sangat sibuk sekarang. Saya hendak pergi ke tingkat tiga menghantar tugasan." },
+          { spk: 1, name: "陆曼 (Lùmàn)", hanzi: "你要去李老师的办公室吗？李老师去开会了，她不在办公室。", pinyin: "Nǐ yào qù Lǐ lǎoshī de bàngōngshì ma? Lǐ lǎoshī qù kāihuì le, tā bú zài bàngōngshì.", bm: "Kamu hendak pergi ke pejabat Cikgu Li? Cikgu Li sudah pergi bermesyuarat, dia tiada di pejabat." },
+          { spk: 2, name: "诺拉 (Nuòlā)", hanzi: "那，我们一起去喝茶吧！", pinyin: "Nà, wǒmen yìqǐ qù hēchá ba!", bm: "Kalau begitu, mari kita pergi minum teh bersama-sama!" }
+        ]
+      },
+      D2: {
+        title: "Dialog 2: Perbualan antara 哈娜 (Hānà - Hana) dengan 西华 (Xīhuá - Siva)",
+        lines: [
+          { spk: 1, name: "哈娜 (Hānà)", hanzi: "西华，欢迎你来我的家！", pinyin: "Xīhuá, huānyíng nǐ lái wǒ de jiā!", bm: "Siva, selamat datang ke rumah saya!" },
+          { spk: 2, name: "西华 (Xīhuá)", hanzi: "哈娜，谢谢你。祝你生日快乐！你的家有什么人？", pinyin: "Hānà, xièxie nǐ. Zhù nǐ shēngrì kuàilè! Nǐ de jiā yǒu shénme rén?", bm: "Hana, terima kasih. Selamat hari jadi! Siapakah yang ada dalam keluarga kamu?" },
+          { spk: 1, name: "哈娜 (Hānà)", hanzi: "爸爸、妈妈、两个哥哥、一个妹妹和我。", pinyin: "Bàba, māma, liǎng ge gēge, yí ge mèimei hé wǒ.", bm: "Ayah, ibu, dua orang abang, seorang adik perempuan dan saya." },
+          { spk: 2, name: "西华 (Xīhuá)", hanzi: "你的妈妈做什么工作？", pinyin: "Nǐ de māma zuò shénme gōngzuò?", bm: "Apakah pekerjaan ibu kamu?" },
+          { spk: 1, name: "哈娜 (Hānà)", hanzi: "她是会计师，她在银行工作。", pinyin: "Tā shì kuàijìshī, tā zài yínháng gōngzuò.", bm: "Dia ialah akauntan, dia bekerja di bank." },
+          { spk: 2, name: "西华 (Xīhuá)", hanzi: "你的爸爸呢？", pinyin: "Nǐ de bàba ne?", bm: "Bagaimana pula dengan ayah kamu?" },
+          { spk: 1, name: "哈娜 (Hānà)", hanzi: "他是工程师，他在佳雅公司工作。", pinyin: "Tā shì gōngchéngshī, tā zài Jiāyǎ Gōngsī gōngzuò.", bm: "Dia ialah jurutera, dia bekerja di Syarikat Jaya." }
+        ]
+      }
+    },
+    questions: [
+      // SECTION A (1-6)
+      { id: 1, sec: "A", promptBM: "perpustakaan", ans: 1,
+        options: [
+          { hanzi: "办公室", pinyin: "bàngōngshì", bm: "pejabat" },
+          { hanzi: "图书馆", pinyin: "túshūguǎn", bm: "perpustakaan" },
+          { hanzi: "教室", pinyin: "jiàoshì", bm: "bilik kuliah" },
+          { hanzi: "厨房", pinyin: "chúfáng", bm: "dapur" }
+        ],
+        trap: "Bezakan tempat-tempat Bab 4: túshūguǎn (perpustakaan), bàngōngshì (pejabat), jiàoshì (bilik kuliah), chúfáng (dapur)." },
+      { id: 2, sec: "A", promptBM: "Disember", ans: 2,
+        options: [
+          { hanzi: "十月", pinyin: "shí yuè", bm: "Oktober" },
+          { hanzi: "十一月", pinyin: "shíyī yuè", bm: "November" },
+          { hanzi: "十二月", pinyin: "shí'èr yuè", bm: "Disember" },
+          { hanzi: "二月", pinyin: "èr yuè", bm: "Februari" }
+        ],
+        trap: "Bulan = Nombor + yuè. 12 = shí'èr → shí'èr yuè (Disember). Jangan keliru dengan èr yuè (Februari)." },
+      { id: 3, sec: "A", promptBM: "anak perempuan", ans: 0,
+        options: [
+          { hanzi: "女儿", pinyin: "nǚ'ér", bm: "anak perempuan" },
+          { hanzi: "妹妹", pinyin: "mèimei", bm: "adik perempuan" },
+          { hanzi: "姐姐", pinyin: "jiějie", bm: "kakak" },
+          { hanzi: "儿子", pinyin: "érzi", bm: "anak lelaki" }
+        ],
+        trap: "Perangkap biasa: nǚ'ér (anak perempuan) vs mèimei (adik perempuan) vs érzi (anak lelaki)." },
+      { id: 4, sec: "A", promptBM: "tiada (tidak berada di tempat)", ans: 3,
+        options: [
+          { hanzi: "不是", pinyin: "bú shì", bm: "bukan" },
+          { hanzi: "没有", pinyin: "méiyǒu", bm: "tiada / tidak mempunyai" },
+          { hanzi: "还没有", pinyin: "hái méiyǒu", bm: "belum lagi" },
+          { hanzi: "不在", pinyin: "bú zài", bm: "tiada / tidak berada di" }
+        ],
+        trap: "4 kata nafi utama: bú shì (bukan), méiyǒu (tiada milik), hái méiyǒu (belum lagi), bú zài (tiada di lokasi)." },
+      { id: 5, sec: "A", promptBM: "rakan sekelas", ans: 1,
+        options: [
+          { hanzi: "朋友", pinyin: "péngyou", bm: "kawan" },
+          { hanzi: "同学", pinyin: "tóngxué", bm: "rakan sekelas" },
+          { hanzi: "老师", pinyin: "lǎoshī", bm: "guru" },
+          { hanzi: "学生", pinyin: "xuésheng", bm: "pelajar" }
+        ],
+        trap: "tóngxué (rakan sekelas) berkongsi bunyi 'xué' dengan xuésheng (pelajar) — dengar suku kata pertama!" },
+      { id: 6, sec: "A", promptBM: "hari Khamis", ans: 2,
+        options: [
+          { hanzi: "星期二", pinyin: "xīngqī'èr", bm: "Selasa" },
+          { hanzi: "星期三", pinyin: "xīngqīsān", bm: "Rabu" },
+          { hanzi: "星期四", pinyin: "xīngqīsì", bm: "Khamis" },
+          { hanzi: "星期日", pinyin: "xīngqīrì", bm: "Ahad" }
+        ],
+        trap: "Isnin = xīngqīyī (1), jadi Khamis ialah hari ke-4 = xīngqīsì." },
+
+      // SECTION B (7-12)
+      { id: 7, sec: "B", ans: 1,
+        statement: { hanzi: "西华的女朋友叫法利。", pinyin: "Xīhuá de nǚ péngyou jiào Fǎlì.", bm: "Teman wanita Siva bernama Farid." },
+        trap: "Perangkap jantina/nama! Fǎlì (Farid) ialah nama lelaki, tidak sesuai sebagai nǚ péngyou (teman wanita) → Salah." },
+      { id: 8, sec: "B", ans: 0,
+        statement: { hanzi: "哈娜的爸爸是医生，他在医院工作。", pinyin: "Hānà de bàba shì yīshēng, tā zài yīyuàn gōngzuò.", bm: "Ayah Hana ialah doktor, dia bekerja di hospital." },
+        trap: "Padanan pekerjaan ↔ tempat kerja: yīshēng (doktor) ↔ yīyuàn (hospital) adalah tepat → Betul." },
+      { id: 9, sec: "B", ans: 0,
+        statement: { hanzi: "昨天星期六，今天星期日。", pinyin: "Zuótiān xīngqīliù, jīntiān xīngqīrì.", bm: "Semalam hari Sabtu, hari ini hari Ahad." },
+        trap: "Semak urutan hari: zuótiān (semalam) = Sabtu (xīngqīliù), maka jīntiān (hari ini) = Ahad (xīngqīrì) → Betul." },
+      { id: 10, sec: "B", ans: 1,
+        statement: { hanzi: "诺拉今年九岁，她有两个儿子。", pinyin: "Nuòlā jīnnián jiǔ suì, tā yǒu liǎng ge érzi.", bm: "Nora berumur 9 tahun pada tahun ini, dia mempunyai dua orang anak lelaki." },
+        trap: "Perangkap logik umur! Umur 9 tahun (jiǔ suì) tidak logik mempunyai dua orang anak lelaki → Salah." },
+      { id: 11, sec: "B", ans: 0,
+        statement: { hanzi: "陆曼的手机号码是 012-679 4358。", speak: "陆曼的手机号码是，零一二，六七九，四三五八。", pinyin: "Lùmàn de shǒujī hàomǎ shì líng yī èr - liù qī jiǔ sì sān wǔ bā.", bm: "Nombor telefon bimbit Lukman ialah 012-679 4358." },
+        trap: "shǒujī hàomǎ = nombor telefon bimbit (bermula 01x). 012 ialah kod telefon bimbit yang sah → Betul! (Berbeza dengan 03- iaitu talian tetap)." },
+      { id: 12, sec: "B", ans: 1,
+        statement: { hanzi: "艾曼今年十八岁，他的弟弟今年二十岁。", pinyin: "Àimàn jīnnián shíbā suì, tā de dìdi jīnnián èrshí suì.", bm: "Aiman berumur 18 tahun, adik lelakinya berumur 20 tahun." },
+        trap: "Perangkap adik-beradik! dìdi (adik lelaki) mesti lebih MUDA daripada Aiman (18), bukan 20 tahun → Salah." },
+
+      // SECTION C (13-18)
+      { id: 13, sec: "C", promptBM: "Teman wanita saya tinggal di Seksyen 16 Shah Alam.", ans: 2,
+        options: [
+          { hanzi: "我的男朋友住在莎阿南的十六区。", pinyin: "Wǒ de nán péngyou zhù zài Shā'ānán de shíliù qū.", bm: "Teman lelaki saya tinggal di Seksyen 16 Shah Alam." },
+          { hanzi: "我的女朋友住在莎阿南的十七区。", pinyin: "Wǒ de nǚ péngyou zhù zài Shā'ānán de shíqī qū.", bm: "Teman wanita saya tinggal di Seksyen 17 Shah Alam." },
+          { hanzi: "我的女朋友住在莎阿南的十六区。", pinyin: "Wǒ de nǚ péngyou zhù zài Shā'ānán de shíliù qū.", bm: "Teman wanita saya tinggal di Seksyen 16 Shah Alam." },
+          { hanzi: "我的好朋友住在莎阿南的十六区。", pinyin: "Wǒ de hǎo péngyou zhù zài Shā'ānán de shíliù qū.", bm: "Kawan baik saya tinggal di Seksyen 16 Shah Alam." }
+        ],
+        trap: "Fokus 2 kata kunci: nǚ péngyou (teman wanita) + shíliù qū (Seksyen 16). Pilihan A tukar nán, B tukar 17, D tukar hǎo péngyou." },
+      { id: 14, sec: "C", promptBM: "Keluarga Lukman ada lima orang, dia mempunyai dua orang kakak dan seorang adik lelaki.", ans: 0,
+        options: [
+          { hanzi: "陆曼的家有五个人，他有两个姐姐和一个弟弟。", pinyin: "Lùmàn de jiā yǒu wǔ ge rén, tā yǒu liǎng ge jiějie hé yí ge dìdi.", bm: "Keluarga Lukman ada 5 orang, 2 kakak & 1 adik lelaki." },
+          { hanzi: "陆曼的家有六个人，他有两个姐姐和一个弟弟。", pinyin: "Lùmàn de jiā yǒu liù ge rén, tā yǒu liǎng ge jiějie hé yí ge dìdi.", bm: "Keluarga Lukman ada 6 orang, 2 kakak & 1 adik lelaki." },
+          { hanzi: "陆曼的家有五个人，他有一个姐姐和两个弟弟。", pinyin: "Lùmàn de jiā yǒu wǔ ge rén, tā yǒu yí ge jiějie hé liǎng ge dìdi.", bm: "Keluarga Lukman ada 5 orang, 1 kakak & 2 adik lelaki." },
+          { hanzi: "陆曼的家有五个人，他有两个哥哥和一个妹妹。", pinyin: "Lùmàn de jiā yǒu wǔ ge rén, tā yǒu liǎng ge gēge hé yí ge mèimei.", bm: "Keluarga Lukman ada 5 orang, 2 abang & 1 adik perempuan." }
+        ],
+        trap: "Tulis ringkas di kertas: 5 | 2 jiě | 1 dì. Terus pangkah B (6), C (1 jiě 2 dì), dan D (gēge/mèimei)." },
+      { id: 15, sec: "C", promptBM: "Sekarang pukul dua setengah petang, saya hendak pergi ke perpustakaan mengulang kaji pelajaran.", ans: 3,
+        options: [
+          { hanzi: "现在下午两点半，我要去图书馆做功课。", pinyin: "Xiànzài xiàwǔ liǎng diǎn bàn, wǒ yào qù túshūguǎn zuò gōngkè.", bm: "Sekarang 2:30 petang, saya hendak ke perpustakaan buat tugasan." },
+          { hanzi: "现在早上两点半，我要去图书馆复习功课。", pinyin: "Xiànzài zǎoshang liǎng diǎn bàn, wǒ yào qù túshūguǎn fùxí gōngkè.", bm: "Sekarang 2:30 pagi, saya hendak ke perpustakaan ulang kaji." },
+          { hanzi: "现在下午两点半，我要去办公室交功课。", pinyin: "Xiànzài xiàwǔ liǎng diǎn bàn, wǒ yào qù bàngōngshì jiāo gōngkè.", bm: "Sekarang 2:30 petang, saya hendak ke pejabat hantar tugasan." },
+          { hanzi: "现在下午两点半，我要去图书馆复习功课。", pinyin: "Xiànzài xiàwǔ liǎng diǎn bàn, wǒ yào qù túshūguǎn fùxí gōngkè.", bm: "Sekarang 2:30 petang, saya hendak ke perpustakaan ulang kaji." }
+        ],
+        trap: "Hati-hati kata kerja Bab 4! fùxí gōngkè (ulang kaji) vs zuò gōngkè (buat tugasan) vs jiāo gōngkè (hantar tugasan)." },
+      { id: 16, sec: "C", promptBM: "Hari jadi Hana ialah 29 haribulan Oktober.", ans: 0,
+        options: [
+          { hanzi: "哈娜的生日是十月二十九号。", pinyin: "Hānà de shēngrì shì shí yuè èrshíjiǔ hào.", bm: "Hari jadi Hana ialah 29 Oktober." },
+          { hanzi: "哈娜的生日是四月二十九号。", pinyin: "Hānà de shēngrì shì sì yuè èrshíjiǔ hào.", bm: "Hari jadi Hana ialah 29 April." },
+          { hanzi: "哈娜的生日是十月十九号。", pinyin: "Hānà de shēngrì shì shí yuè shíjiǔ hào.", bm: "Hari jadi Hana ialah 19 Oktober." },
+          { hanzi: "哈娜的生日是十二月九号。", pinyin: "Hānà de shēngrì shì shí'èr yuè jiǔ hào.", bm: "Hari jadi Hana ialah 9 Disember." }
+        ],
+        trap: "Bezakan shí yuè (Oktober) vs sì yuè (April), dan èrshíjiǔ (29) vs shíjiǔ (19)." },
+      { id: 17, sec: "C", promptBM: "Abang Lukman bertunang pada tahun lepas, tahun depan berkahwin.", ans: 1,
+        options: [
+          { hanzi: "陆曼的弟弟去年订婚了，明年结婚。", pinyin: "Lùmàn de dìdi qùnián dìnghūn le, míngnián jiéhūn.", bm: "Adik lelaki Lukman bertunang tahun lepas, kahwin tahun depan." },
+          { hanzi: "陆曼的哥哥去年订婚了，明年结婚。", pinyin: "Lùmàn de gēge qùnián dìnghūn le, míngnián jiéhūn.", bm: "Abang Lukman bertunang tahun lepas, kahwin tahun depan." },
+          { hanzi: "陆曼的哥哥去年结婚了，今年订婚。", pinyin: "Lùmàn de gēge qùnián jiéhūn le, jīnnián dìnghūn.", bm: "Abang Lukman kahwin tahun lepas, bertunang tahun ini." },
+          { hanzi: "陆曼的哥哥今年订婚了，明年结婚。", pinyin: "Lùmàn de gēge jīnnián dìnghūn le, míngnián jiéhūn.", bm: "Abang Lukman bertunang tahun ini, kahwin tahun depan." }
+        ],
+        trap: "Semak 4 kata kunci: gēge (abang) + qùnián (tahun lepas) + dìnghūn (bertunang) + míngnián jiéhūn (tahun depan kahwin)." },
+      { id: 18, sec: "C", promptBM: "Adakah ibu kamu suri rumah tangga?", ans: 3,
+        options: [
+          { hanzi: "你的妈妈是会计师吗？", pinyin: "Nǐ de māma shì kuàijìshī ma?", bm: "Adakah ibu kamu akauntan?" },
+          { hanzi: "你的太太是家庭主妇吗？", pinyin: "Nǐ de tàitai shì jiātíng zhǔfù ma?", bm: "Adakah isteri kamu suri rumah tangga?" },
+          { hanzi: "你的妈妈不是家庭主妇。", pinyin: "Nǐ de māma bú shì jiātíng zhǔfù.", bm: "Ibu kamu bukan suri rumah tangga." },
+          { hanzi: "你的妈妈是家庭主妇吗？", pinyin: "Nǐ de māma shì jiātíng zhǔfù ma?", bm: "Adakah ibu kamu suri rumah tangga?" }
+        ],
+        trap: "māma (ibu) vs tàitai (isteri); dan perhatikan partikel soalan 'ma?' di hujung ayat." },
+
+      // SECTION D (19-24)
+      { id: 19, sec: "D", ans: 1,
+        question: { hanzi: "昨天五月十四号，今天几月几号？", pinyin: "Zuótiān wǔ yuè shísì hào, jīntiān jǐ yuè jǐ hào?", bm: "Semalam 14 haribulan Mei, hari ini bulan berapa haribulan berapa?" },
+        options: [
+          { hanzi: "五月十三号", pinyin: "wǔ yuè shísān hào", bm: "13 Mei" },
+          { hanzi: "五月十五号", pinyin: "wǔ yuè shíwǔ hào", bm: "15 Mei" },
+          { hanzi: "五月四十号", pinyin: "wǔ yuè sìshí hào", bm: "40 Mei" },
+          { hanzi: "六月十四号", pinyin: "liù yuè shísì hào", bm: "14 Jun" }
+        ],
+        trap: "Dengar kata masa di hadapan: zuótiān (semalam) = 14 Mei, maka jīntiān (hari ini) = 14 + 1 = 15 Mei (shíwǔ hào)." },
+      { id: 20, sec: "D", ans: 3,
+        question: { hanzi: "你的同学几点睡觉？", pinyin: "Nǐ de tóngxué jǐ diǎn shuìjiào?", bm: "Rakan sekelas kamu tidur pukul berapa?" },
+        options: [
+          { hanzi: "早上九点", pinyin: "zǎoshang jiǔ diǎn", bm: "Pukul 9 pagi" },
+          { hanzi: "中午十二点", pinyin: "zhōngwǔ shí'èr diǎn", bm: "Pukul 12 tengah hari" },
+          { hanzi: "下午三点", pinyin: "xiàwǔ sān diǎn", bm: "Pukul 3 petang" },
+          { hanzi: "晚上十一点", pinyin: "wǎnshang shíyī diǎn", bm: "Pukul 11 malam" }
+        ],
+        trap: "shuìjiào = tidur. Pilih waktu yang munasabah iaitu wǎnshang shíyī diǎn (11 malam)." },
+      { id: 21, sec: "D", ans: 3,
+        question: { hanzi: "西华2004年出生，他的弟弟什么时候出生？", speak: "西华二零零四年出生，他的弟弟什么时候出生？", pinyin: "Xīhuá èr líng líng sì nián chūshēng, tā de dìdi shénme shíhou chūshēng?", bm: "Siva lahir pada tahun 2004, bilakah adik lelakinya dilahirkan?" },
+        options: [
+          { hanzi: "2001年", speak: "二零零一年", pinyin: "èr líng líng yī nián", bm: "Tahun 2001" },
+          { hanzi: "2002年", speak: "二零零二年", pinyin: "èr líng líng èr nián", bm: "Tahun 2002" },
+          { hanzi: "2003年", speak: "二零零三年", pinyin: "èr líng líng sān nián", bm: "Tahun 2003" },
+          { hanzi: "2007年", speak: "二零零七年", pinyin: "èr líng líng qī nián", bm: "Tahun 2007" }
+        ],
+        trap: "Adik lelaki (dìdi) mesti dilahirkan SELEPAS 2004 → hanya 2007 yang logik!" },
+      { id: 22, sec: "D", ans: 2,
+        question: { hanzi: "雪丽今年十九岁，她的哥哥几岁？", pinyin: "Xuělì jīnnián shíjiǔ suì, tā de gēge jǐ suì?", bm: "Shirly berumur 19 tahun pada tahun ini, berapakah umur abangnya?" },
+        options: [
+          { hanzi: "十二岁", pinyin: "shí'èr suì", bm: "12 tahun" },
+          { hanzi: "十五岁", pinyin: "shíwǔ suì", bm: "15 tahun" },
+          { hanzi: "二十二岁", pinyin: "èrshí'èr suì", bm: "22 tahun" },
+          { hanzi: "十七岁", pinyin: "shíqī suì", bm: "17 tahun" }
+        ],
+        trap: "Abang (gēge) mesti lebih TUA daripada Shirly (19 tahun) → 22 tahun (èrshí'èr suì)." },
+      { id: 23, sec: "D", ans: 2,
+        question: { hanzi: "李慧心的男朋友是谁？", pinyin: "Lǐ Huì Xīn de nán péngyou shì shéi?", bm: "Siapakah teman lelaki Li Hui Xin?" },
+        options: [
+          { hanzi: "哈娜", pinyin: "Hānà", bm: "Hana" },
+          { hanzi: "艾丽丝", pinyin: "Àilìsī", bm: "Alice" },
+          { hanzi: "陆曼", pinyin: "Lùmàn", bm: "Lukman" },
+          { hanzi: "陈小姐", pinyin: "Chén xiǎojiě", bm: "Cik Chen" }
+        ],
+        trap: "nán péngyou = teman lelaki → cari satu-satunya nama lelaki iaitu Lùmàn (Lukman)." },
+      { id: 24, sec: "D", ans: 0,
+        question: { hanzi: "法利的老家在莎阿南，他是哪里人？", pinyin: "Fǎlì de lǎojiā zài Shā'ānán, tā shì nǎlǐ rén?", bm: "Kampung halaman Farid di Shah Alam, dia orang mana?" },
+        options: [
+          { hanzi: "雪兰莪人", pinyin: "Xuělán'é rén", bm: "Orang Selangor" },
+          { hanzi: "砂拉越人", pinyin: "Shālāyuè rén", bm: "Orang Sarawak" },
+          { hanzi: "柔佛人", pinyin: "Róufó rén", bm: "Orang Johor" },
+          { hanzi: "吉兰丹人", pinyin: "Jílándān rén", bm: "Orang Kelantan" }
+        ],
+        trap: "Bandar ↔ Negeri: Shā'ānán (Shah Alam) terletak di Xuělán'é (Selangor)!" },
+
+      // SECTION E (25-30)
+      { id: 25, sec: "E", dlg: "D1", ans: 0,
+        question: { hanzi: "现在几点？", pinyin: "Xiànzài jǐ diǎn?", bm: "Sekarang pukul berapa?" },
+        options: [
+          { hanzi: "下午三点一刻", pinyin: "xiàwǔ sān diǎn yí kè", bm: "Pukul 3:15 petang" },
+          { hanzi: "下午三点半", pinyin: "xiàwǔ sān diǎn bàn", bm: "Pukul 3:30 petang" },
+          { hanzi: "下午三点三刻", pinyin: "xiàwǔ sān diǎn sān kè", bm: "Pukul 3:45 petang" },
+          { hanzi: "早上三点一刻", pinyin: "zǎoshang sān diǎn yí kè", bm: "Pukul 3:15 pagi" }
+        ],
+        trap: "Tukar waktu! Audio sebut 'xiàwǔ sān diǎn shíwǔ fēn' (3:15 petang) → jawapan guna 'yí kè' (1 suku = 15 minit)!" },
+      { id: 26, sec: "E", dlg: "D1", ans: 1,
+        question: { hanzi: "诺拉要去几楼交功课？", pinyin: "Nuòlā yào qù jǐ lóu jiāo gōngkè?", bm: "Nora hendak pergi ke tingkat berapa untuk menghantar tugasan?" },
+        options: [
+          { hanzi: "二楼", pinyin: "èr lóu", bm: "Tingkat 2" },
+          { hanzi: "三楼", pinyin: "sān lóu", bm: "Tingkat 3" },
+          { hanzi: "四楼", pinyin: "sì lóu", bm: "Tingkat 4" },
+          { hanzi: "六楼", pinyin: "liù lóu", bm: "Tingkat 6" }
+        ],
+        trap: "Nora berkata: 'Wǒ yào qù sān lóu jiāo gōngkè' (Tingkat 3). Jangan keliru dengan xīngqīsì (Khamis = 4)!" },
+      { id: 27, sec: "E", dlg: "D1", ans: 3,
+        question: { hanzi: "谁去咖啡厅喝茶？", pinyin: "Shéi qù kāfēitīng hēchá?", bm: "Siapakah yang pergi ke kafe untuk minum teh?" },
+        options: [
+          { hanzi: "李老师", pinyin: "Lǐ lǎoshī", bm: "Cikgu Li" },
+          { hanzi: "陆曼", pinyin: "Lùmàn", bm: "Lukman" },
+          { hanzi: "诺拉", pinyin: "Nuòlā", bm: "Nora" },
+          { hanzi: "陆曼和诺拉", pinyin: "Lùmàn hé Nuòlā", bm: "Lukman dan Nora" }
+        ],
+        trap: "Dengar sampai habis! Mula-mula Nora tolak ('duìbuqǐ'), TETAPI selepas tahu Cikgu Li bermesyuarat, dia setuju: 'Nà, wǒmen yìqǐ qù hēchá ba!' → Kedua-duanya pergi!" },
+
+      { id: 28, sec: "E", dlg: "D2", ans: 1,
+        question: { hanzi: "今天是谁的生日？", pinyin: "Jīntiān shì shéi de shēngrì?", bm: "Hari ini hari jadi siapa?" },
+        options: [
+          { hanzi: "西华", pinyin: "Xīhuá", bm: "Siva" },
+          { hanzi: "哈娜", pinyin: "Hānà", bm: "Hana" },
+          { hanzi: "哈娜的妈妈", pinyin: "Hānà de māma", bm: "Ibu Hana" },
+          { hanzi: "哈娜的哥哥", pinyin: "Hānà de gēge", bm: "Abang Hana" }
+        ],
+        trap: "Siva mengucapkan kepada Hana: 'Hānà, xièxie nǐ. Zhù nǐ shēngrì kuàilè!' → Hari jadi Hana." },
+      { id: 29, sec: "E", dlg: "D2", ans: 2,
+        question: { hanzi: "哈娜的家有几个人？", pinyin: "Hānà de jiā yǒu jǐ ge rén?", bm: "Keluarga Hana ada berapa orang?" },
+        options: [
+          { hanzi: "四个人", pinyin: "sì ge rén", bm: "4 orang" },
+          { hanzi: "五个人", pinyin: "wǔ ge rén", bm: "5 orang" },
+          { hanzi: "六个人", pinyin: "liù ge rén", bm: "6 orang" },
+          { hanzi: "七个人", pinyin: "qī ge rén", bm: "7 orang" }
+        ],
+        trap: "Kira teliti & jangan lupa 'hé wǒ' (+1)! Ayah (1) + Ibu (1) + 2 Abang (2) + 1 Adik perempuan (1) + Saya (1) = 6 orang!" },
+      { id: 30, sec: "E", dlg: "D2", ans: 3,
+        question: { hanzi: "哈娜的爸爸在哪里工作？", pinyin: "Hānà de bàba zài nǎlǐ gōngzuò?", bm: "Di manakah ayah Hana bekerja?" },
+        options: [
+          { hanzi: "银行", pinyin: "yínháng", bm: "Bank" },
+          { hanzi: "医院", pinyin: "yīyuàn", bm: "Hospital" },
+          { hanzi: "警察局", pinyin: "jǐngchájú", bm: "Balai polis" },
+          { hanzi: "佳雅公司", pinyin: "Jiāyǎ Gōngsī", bm: "Syarikat Jaya" }
+        ],
+        trap: "Jangan tertukar ibu dan ayah! Ibu bekerja di bank (yínháng); ayah bekerja di Syarikat Jaya (Jiāyǎ Gōngsī)." }
+    ]
+  },
+
+  set2: {
+    name: "Set 2: Official Practice PDF Audio Version (30 Qs)",
+    dialogues: {
+      D1: {
+        title: "Dialog 1: Perbualan antara 莫汉 (Mòhàn - Mohan) dengan 茜蒂 (Qiàndì - Siti)",
+        lines: [
+          { spk: 1, name: "莫汉 (Mòhàn)", hanzi: "茜蒂，好久不见，你好吗？", pinyin: "Qiàndì, hǎojiǔ bújiàn, nǐ hǎo ma?", bm: "Siti, lama tidak berjumpa, apa khabar?" },
+          { spk: 2, name: "茜蒂 (Qiàndì)", hanzi: "莫汉，好久不见。我很好，谢谢你。", pinyin: "Mòhàn, hǎojiǔ bújiàn. Wǒ hěn hǎo, xièxie nǐ.", bm: "Mohan, lama tidak berjumpa. Saya khabar baik, terima kasih." },
+          { spk: 1, name: "莫汉 (Mòhàn)", hanzi: "你吃饭了吗？", pinyin: "Nǐ chīfàn le ma?", bm: "Kamu sudah makan?" },
+          { spk: 2, name: "茜蒂 (Qiàndì)", hanzi: "还没有。现在几点？", pinyin: "Hái méiyǒu. Xiànzài jǐ diǎn?", bm: "Belum lagi. Sekarang pukul berapa?" },
+          { spk: 1, name: "莫汉 (Mòhàn)", hanzi: "现在中午十二点四十五分。我们一起去吃饭吧。", pinyin: "Xiànzài zhōngwǔ shí'èr diǎn sìshíwǔ fēn. Wǒmen yìqǐ qù chīfàn ba.", bm: "Sekarang pukul 12:45 tengah hari. Mari kita pergi makan bersama-sama." },
+          { spk: 2, name: "茜蒂 (Qiàndì)", hanzi: "对不起，我现在要去六楼见老师。", pinyin: "Duìbuqǐ, wǒ xiànzài yào qù liù lóu jiàn lǎoshī.", bm: "Maaf, saya hendak pergi ke tingkat enam berjumpa guru sekarang." },
+          { spk: 1, name: "莫汉 (Mòhàn)", hanzi: "没关系，再见！", pinyin: "Méi guānxi, zàijiàn!", bm: "Tidak mengapa, selamat tinggal!" }
+        ]
+      },
+      D2: {
+        title: "Dialog 2: Perbualan antara 赛夫 (Sàifū - Saiful) dengan 艾丽丝 (Àilìsī - Alice)",
+        lines: [
+          { spk: 1, name: "赛夫 (Sàifū)", hanzi: "艾丽丝，祝你生日快乐。", pinyin: "Àilìsī, zhù nǐ shēngrì kuàilè.", bm: "Alice, selamat hari jadi." },
+          { spk: 2, name: "艾丽丝 (Àilìsī)", hanzi: "赛夫，谢谢你。欢迎你来我的家吃饭。", pinyin: "Sàifū, xièxie nǐ. Huānyíng nǐ lái wǒ de jiā chīfàn.", bm: "Saiful, terima kasih. Selamat datang ke rumah saya untuk makan." },
+          { spk: 1, name: "赛夫 (Sàifū)", hanzi: "你的家有什么人？", pinyin: "Nǐ de jiā yǒu shénme rén?", bm: "Siapakah yang ada di dalam keluarga kamu?" },
+          { spk: 2, name: "艾丽丝 (Àilìsī)", hanzi: "爸爸、妈妈、一个姐姐、两个弟弟和我。", pinyin: "Bàba, māma, yí ge jiějie, liǎng ge dìdi hé wǒ.", bm: "Ayah, ibu, seorang kakak, dua orang adik lelaki dan saya." },
+          { spk: 1, name: "赛夫 (Sàifū)", hanzi: "你的妈妈在家吗？", pinyin: "Nǐ de māma zài jiā ma?", bm: "Adakah ibu kamu di rumah?" },
+          { spk: 2, name: "艾丽丝 (Àilìsī)", hanzi: "在。她在厨房做饭。", pinyin: "Zài. Tā zài chúfáng zuòfàn.", bm: "Ya (ada). Dia sedang memasak di dapur." },
+          { spk: 1, name: "赛夫 (Sàifū)", hanzi: "你的爸爸呢？", pinyin: "Nǐ de bàba ne?", bm: "Bagaimana pula dengan ayah kamu?" },
+          { spk: 2, name: "艾丽丝 (Àilìsī)", hanzi: "他不在家，他很忙。", pinyin: "Tā bú zài jiā, tā hěn máng.", bm: "Dia tiada di rumah, dia sangat sibuk." },
+          { spk: 1, name: "赛夫 (Sàifū)", hanzi: "他在哪里工作？", pinyin: "Tā zài nǎlǐ gōngzuò?", bm: "Di manakah dia bekerja?" },
+          { spk: 2, name: "艾丽丝 (Àilìsī)", hanzi: "他在吉隆坡医院工作。", pinyin: "Tā zài Jílóngpō yīyuàn gōngzuò.", bm: "Dia bekerja di Hospital Kuala Lumpur." }
+        ]
+      }
+    },
+    questions: [
+      { id: 1, sec: "A", promptBM: "kawan", ans: 2,
+        options: [
+          { hanzi: "再见", pinyin: "zàijiàn", bm: "selamat tinggal" },
+          { hanzi: "欢迎", pinyin: "huānyíng", bm: "selamat datang" },
+          { hanzi: "朋友", pinyin: "péngyou", bm: "kawan" },
+          { hanzi: "结婚", pinyin: "jiéhūn", bm: "berkahwin" }
+        ],
+        trap: "péngyou = kawan." },
+      { id: 2, sec: "A", promptBM: "Ogos", ans: 1,
+        options: [
+          { hanzi: "几月", pinyin: "jǐ yuè", bm: "bulan berapa" },
+          { hanzi: "八月", pinyin: "bā yuè", bm: "bulan Ogos" },
+          { hanzi: "五月", pinyin: "wǔ yuè", bm: "bulan Mei" },
+          { hanzi: "七月", pinyin: "qī yuè", bm: "bulan Julai" }
+        ],
+        trap: "Ogos ialah bulan ke-8 → bā yuè." },
+      { id: 3, sec: "A", promptBM: "adik lelaki", ans: 3,
+        options: [
+          { hanzi: "孩子", pinyin: "háizi", bm: "anak / budak" },
+          { hanzi: "女儿", pinyin: "nǚ'ér", bm: "anak perempuan" },
+          { hanzi: "儿子", pinyin: "érzi", bm: "anak lelaki" },
+          { hanzi: "弟弟", pinyin: "dìdi", bm: "adik lelaki" }
+        ],
+        trap: "Jangan keliru érzi (anak lelaki) dengan dìdi (adik lelaki)!" },
+      { id: 4, sec: "A", promptBM: "ayah", ans: 0,
+        options: [
+          { hanzi: "爸爸", pinyin: "bàba", bm: "ayah" },
+          { hanzi: "妈妈", pinyin: "māma", bm: "ibu" },
+          { hanzi: "姐姐", pinyin: "jiějie", bm: "kakak" },
+          { hanzi: "哥哥", pinyin: "gēge", bm: "abang" }
+        ],
+        trap: "bàba = ayah." },
+      { id: 5, sec: "A", promptBM: "bukan", ans: 3,
+        options: [
+          { hanzi: "不在", pinyin: "bú zài", bm: "tiada / tidak berada di" },
+          { hanzi: "是", pinyin: "shì", bm: "ialah / adalah" },
+          { hanzi: "没有", pinyin: "méiyǒu", bm: "tiada / tidak mempunyai" },
+          { hanzi: "不是", pinyin: "bú shì", bm: "bukan" }
+        ],
+        trap: "bú shì = bukan (bukan bú zài atau méiyǒu)." },
+      { id: 6, sec: "A", promptBM: "kami", ans: 0,
+        options: [
+          { hanzi: "我们", pinyin: "wǒmen", bm: "kami / kita" },
+          { hanzi: "我", pinyin: "wǒ", bm: "saya" },
+          { hanzi: "你们", pinyin: "nǐmen", bm: "kamu semua" },
+          { hanzi: "你", pinyin: "nǐ", bm: "kamu / awak" }
+        ],
+        trap: "wǒmen = kami/kita." },
+
+      { id: 7, sec: "B", ans: 1,
+        statement: { hanzi: "陈丽玲的男朋友叫艾丽丝。", pinyin: "Chén Lìlíng de nán péngyou jiào Àilìsī.", bm: "Teman lelaki Chen Liling bernama Alice." },
+        trap: "Alice ialah nama perempuan, tidak sesuai untuk nán péngyou → Salah." },
+      { id: 8, sec: "B", ans: 0,
+        statement: { hanzi: "法利的爸爸是警察，他在警察局工作。", pinyin: "Fǎlì de bàba shì jǐngchá, tā zài jǐngchájú gōngzuò.", bm: "Ayah Farid ialah anggota polis, dia bekerja di balai polis." },
+        trap: "jǐngchá (polis) ↔ jǐngchájú (balai polis) → Betul." },
+      { id: 9, sec: "B", ans: 0,
+        statement: { hanzi: "今天星期三，明天星期四。", pinyin: "Jīntiān xīngqīsān, míngtiān xīngqīsì.", bm: "Hari ini hari Rabu, esok hari Khamis." },
+        trap: "Rabu (3) diikuti Khamis (4) → Betul." },
+      { id: 10, sec: "B", ans: 1,
+        statement: { hanzi: "法利今年八岁，他结婚了。", pinyin: "Fǎlì jīnnián bā suì, tā jiéhūn le.", bm: "Farid berumur 8 tahun pada tahun ini, dia sudah berkahwin." },
+        trap: "Umur 8 tahun tidak mungkin sudah berkahwin → Salah." },
+      { id: 11, sec: "B", ans: 1,
+        statement: { hanzi: "哈娜的手机号码是 03-5544 3366。", speak: "哈娜的手机号码是，零三，五五四四，三三六六。", pinyin: "Hānà de shǒujī hàomǎ shì líng sān - wǔ wǔ sì sì sān sān liù liù.", bm: "Nombor telefon bimbit Hana ialah 03-5544 3366." },
+        trap: "03 ialah kod talian tetap, bukan telefon bimbit (shǒujī) → Salah!" },
+      { id: 12, sec: "B", ans: 0,
+        statement: { hanzi: "Lisa 今年十岁，她的姐姐今年十五岁。", speak: "丽莎今年十岁，她的姐姐今年十五岁。", pinyin: "Lisa jīnnián shí suì, tā de jiějie jīnnián shíwǔ suì.", bm: "Lisa berumur 10 tahun, kakaknya berumur 15 tahun." },
+        trap: "Kakak (jiějie) berumur 15 tahun > 10 tahun → Betul." },
+
+      { id: 13, sec: "C", promptBM: "Teman lelaki saya tinggal di Seksyen 17 Shah Alam.", ans: 3,
+        options: [
+          { hanzi: "我的女朋友住在莎阿南的十七区。", pinyin: "Wǒ de nǚ péngyou zhù zài Shā'ānán de shíqī qū.", bm: "Teman wanita saya tinggal di Seksyen 17 Shah Alam." },
+          { hanzi: "我的女朋友住在莎阿南的十六区。", pinyin: "Wǒ de nǚ péngyou zhù zài Shā'ānán de shíliù qū.", bm: "Teman wanita saya tinggal di Seksyen 16 Shah Alam." },
+          { hanzi: "我的男朋友住在莎阿南的十六区。", pinyin: "Wǒ de nán péngyou zhù zài Shā'ānán de shíliù qū.", bm: "Teman lelaki saya tinggal di Seksyen 16 Shah Alam." },
+          { hanzi: "我的男朋友住在莎阿南的十七区。", pinyin: "Wǒ de nán péngyou zhù zài Shā'ānán de shíqī qū.", bm: "Teman lelaki saya tinggal di Seksyen 17 Shah Alam." }
+        ],
+        trap: "Kata kunci: nán péngyou + shíqī qū (17)." },
+      { id: 14, sec: "C", promptBM: "Keluarga Hassan ada enam orang, dia mempunyai seorang abang dan dua orang adik perempuan.", ans: 1,
+        options: [
+          { hanzi: "哈山的家有五个人，他有两个哥哥和一个妹妹。", pinyin: "Hāshān de jiā yǒu wǔ ge rén, tā yǒu liǎng ge gēge hé yí ge mèimei.", bm: "5 orang, 2 abang & 1 adik perempuan." },
+          { hanzi: "哈山的家有六个人，他有一个哥哥和两个妹妹。", pinyin: "Hāshān de jiā yǒu liù ge rén, tā yǒu yí ge gēge hé liǎng ge mèimei.", bm: "6 orang, 1 abang & 2 adik perempuan." },
+          { hanzi: "哈山的家有五个人，他有一个弟弟和两个妹妹。", pinyin: "Hāshān de jiā yǒu wǔ ge rén, tā yǒu yí ge dìdi hé liǎng ge mèimei.", bm: "5 orang, 1 adik lelaki & 2 adik perempuan." },
+          { hanzi: "哈山的家有六个人，他有两个弟弟和一个妹妹。", pinyin: "Hāshān de jiā yǒu liù ge rén, tā yǒu liǎng ge dìdi hé yí ge mèimei.", bm: "6 orang, 2 adik lelaki & 1 adik perempuan." }
+        ],
+        trap: "Kata kunci: 6 (liù) | 1 gēge | 2 mèimei." },
+      { id: 15, sec: "C", promptBM: "Sekarang pukul empat petang, saya hendak pergi ke universiti untuk menghadiri kelas Mandarin.", ans: 0,
+        options: [
+          { hanzi: "现在下午四点，我要去大学上华语课。", pinyin: "Xiànzài xiàwǔ sì diǎn, wǒ yào qù dàxué shàng Huáyǔ kè.", bm: "4 petang, universiti, kelas Mandarin." },
+          { hanzi: "现在下午两点，我要去教室上课。", pinyin: "Xiànzài xiàwǔ liǎng diǎn, wǒ yào qù jiàoshì shàngkè.", bm: "2 petang, bilik darjah, kelas." },
+          { hanzi: "现在早上十点，我要去大学上华语课。", pinyin: "Xiànzài zǎoshang shí diǎn, wǒ yào qù dàxué shàng Huáyǔ kè.", bm: "10 pagi, universiti, kelas Mandarin." },
+          { hanzi: "现在下午四点，我要去教室上课。", pinyin: "Xiànzài xiàwǔ sì diǎn, wǒ yào qù jiàoshì shàngkè.", bm: "4 petang, bilik darjah, kelas." }
+        ],
+        trap: "Hati-hati A vs D: dàxué shàng Huáyǔ kè (universiti + kelas Mandarin) vs jiàoshì shàngkè." },
+      { id: 16, sec: "C", promptBM: "Harijadi Alice ialah 12 haribulan April.", ans: 3,
+        options: [
+          { hanzi: "Alice 的生日是四月二十号。", speak: "艾丽丝的生日是四月二十号。", pinyin: "Alice de shēngrì shì sì yuè èrshí hào.", bm: "20 April." },
+          { hanzi: "Alice 的生日是十月十二号。", speak: "艾丽丝的生日是十月十二号。", pinyin: "Alice de shēngrì shì shí yuè shí'èr hào.", bm: "12 Oktober." },
+          { hanzi: "Alice 的生日是十月二十号。", speak: "艾丽丝的生日是十月二十号。", pinyin: "Alice de shēngrì shì shí yuè èrshí hào.", bm: "20 Oktober." },
+          { hanzi: "Alice 的生日是四月十二号。", speak: "艾丽丝的生日是四月十二号。", pinyin: "Alice de shēngrì shì sì yuè shí'èr hào.", bm: "12 April." }
+        ],
+        trap: "sì yuè (April) vs shí yuè (Oktober), dan shí'èr (12) vs èrshí (20)." },
+      { id: 17, sec: "C", promptBM: "Encik Chen warganegara China, dia belum lagi berkahwin.", ans: 2,
+        options: [
+          { hanzi: "陈小姐是马来西亚人，她还没有结婚。", pinyin: "Chén xiǎojiě shì Mǎláixīyà rén, tā hái méiyǒu jiéhūn.", bm: "Cik Chen orang Malaysia, belum berkahwin." },
+          { hanzi: "陈小姐不是中国人，她结婚了。", pinyin: "Chén xiǎojiě bú shì Zhōngguó rén, tā jiéhūn le.", bm: "Cik Chen bukan orang China, sudah berkahwin." },
+          { hanzi: "陈先生是中国人，他还没有结婚。", pinyin: "Chén xiānsheng shì Zhōngguó rén, tā hái méiyǒu jiéhūn.", bm: "Encik Chen orang China, belum lagi berkahwin." },
+          { hanzi: "陈先生是马来西亚人，他结婚了。", pinyin: "Chén xiānsheng shì Mǎláixīyà rén, tā jiéhūn le.", bm: "Encik Chen orang Malaysia, sudah berkahwin." }
+        ],
+        trap: "Chén xiānsheng (Encik Chen) + Zhōngguó rén + hái méiyǒu jiéhūn (belum lagi berkahwin)." },
+      { id: 18, sec: "C", promptBM: "Kakak Farid juruterakah?", ans: 1,
+        options: [
+          { hanzi: "法利的弟弟是会计师吗？", pinyin: "Fǎlì de dìdi shì kuàijìshī ma?", bm: "Adik lelaki Farid akauntankah?" },
+          { hanzi: "法利的姐姐是工程师吗？", pinyin: "Fǎlì de jiějie shì gōngchéngshī ma?", bm: "Kakak Farid juruterakah?" },
+          { hanzi: "法利的妹妹是工程师吗？", pinyin: "Fǎlì de mèimei shì gōngchéngshī ma?", bm: "Adik perempuan Farid juruterakah?" },
+          { hanzi: "法利的好朋友是老师吗？", pinyin: "Fǎlì de hǎo péngyou shì lǎoshī ma?", bm: "Kawan baik Farid gurukah?" }
+        ],
+        trap: "jiějie (kakak) vs mèimei (adik perempuan) + gōngchéngshī (jurutera)." },
+
+      { id: 19, sec: "D", ans: 2,
+        question: { hanzi: "今天八月二号，明天几月几号？", pinyin: "Jīntiān bā yuè èr hào, míngtiān jǐ yuè jǐ hào?", bm: "Hari ini 2 haribulan Ogos, esok bulan berapa haribulan berapa?" },
+        options: [
+          { hanzi: "八月四号", pinyin: "bā yuè sì hào", bm: "4 Ogos" },
+          { hanzi: "八月十三号", pinyin: "bā yuè shísān hào", bm: "13 Ogos" },
+          { hanzi: "八月三号", pinyin: "bā yuè sān hào", bm: "3 Ogos" },
+          { hanzi: "九月三十号", pinyin: "jiǔ yuè sānshí hào", bm: "30 September" }
+        ],
+        trap: "jīntiān 2 Ogos → míngtiān 3 Ogos (bā yuè sān hào)." },
+      { id: 20, sec: "D", ans: 2,
+        question: { hanzi: "星期一，莫汉和法利几点去上华语课？", pinyin: "Xīngqīyī, Mòhàn hé Fǎlì jǐ diǎn qù shàng Huáyǔ kè?", bm: "Pada hari Isnin, pukul berapakah Mohan dan Farid pergi menghadiri kelas Mandarin?" },
+        options: [
+          { hanzi: "早上五点", pinyin: "zǎoshang wǔ diǎn", bm: "Pukul 5 pagi" },
+          { hanzi: "早上六点", pinyin: "zǎoshang liù diǎn", bm: "Pukul 6 pagi" },
+          { hanzi: "下午两点", pinyin: "xiàwǔ liǎng diǎn", bm: "Pukul 2 petang" },
+          { hanzi: "晚上十一点", pinyin: "wǎnshang shíyī diǎn", bm: "Pukul 11 malam" }
+        ],
+        trap: "Waktu kelas yang munasabah ialah xiàwǔ liǎng diǎn (2 petang), bukan 5 pagi / 6 pagi / 11 malam." },
+      { id: 21, sec: "D", ans: 0,
+        question: { hanzi: "Farid 2005年出生，他的哥哥什么时候出生？", speak: "法利二零零五年出生，他的哥哥什么时候出生？", pinyin: "Farid èr líng líng wǔ nián chūshēng, tā de gēge shénme shíhou chūshēng?", bm: "Farid lahir tahun 2005, bilakah abangnya dilahirkan?" },
+        options: [
+          { hanzi: "2003年", speak: "二零零三年", pinyin: "èr líng líng sān nián", bm: "Tahun 2003" },
+          { hanzi: "2006年", speak: "二零零六年", pinyin: "èr líng líng liù nián", bm: "Tahun 2006" },
+          { hanzi: "2007年", speak: "二零零七年", pinyin: "èr líng líng qī nián", bm: "Tahun 2007" },
+          { hanzi: "2008年", speak: "二零零八年", pinyin: "èr líng líng bā nián", bm: "Tahun 2008" }
+        ],
+        trap: "Abang (gēge) mesti lahir SEBELUM 2005 → 2003." },
+      { id: 22, sec: "D", ans: 0,
+        question: { hanzi: "哈山今年二十三岁，他的妹妹几岁？", pinyin: "Hāshān jīnnián èrshísān suì, tā de mèimei jǐ suì?", bm: "Hassan berumur 23 tahun, berapakah umur adik perempuannya?" },
+        options: [
+          { hanzi: "二十岁", pinyin: "èrshí suì", bm: "20 tahun" },
+          { hanzi: "三十岁", pinyin: "sānshí suì", bm: "30 tahun" },
+          { hanzi: "四十岁", pinyin: "sìshí suì", bm: "40 tahun" },
+          { hanzi: "五十岁", pinyin: "wǔshí suì", bm: "50 tahun" }
+        ],
+        trap: "Adik perempuan (mèimei) mesti lebih muda daripada 23 tahun → 20 tahun." },
+      { id: 23, sec: "D", ans: 1,
+        question: { hanzi: "Aiman 的女朋友是谁？", speak: "艾曼的女朋友是谁？", pinyin: "Aiman de nǚ péngyou shì shéi?", bm: "Siapakah teman wanita Aiman?" },
+        options: [
+          { hanzi: "莫汉", pinyin: "Mòhàn", bm: "Mohan" },
+          { hanzi: "陈小姐", pinyin: "Chén xiǎojiě", bm: "Cik Chen" },
+          { hanzi: "法利", pinyin: "Fǎlì", bm: "Farid" },
+          { hanzi: "林先生", pinyin: "Lín xiānsheng", bm: "Encik Lim" }
+        ],
+        trap: "Cari nama perempuan: Chén xiǎojiě (Cik Chen)." },
+      { id: 24, sec: "D", ans: 2,
+        question: { hanzi: "Ali 的老家在古晋，他是哪里人？", speak: "阿里的老家在古晋，他是哪里人？", pinyin: "Ali de lǎojiā zài Gǔjìn, tā shì nǎlǐ rén?", bm: "Kampung halaman Ali di Kuching, dia orang mana?" },
+        options: [
+          { hanzi: "雪兰莪人", pinyin: "Xuělán'é rén", bm: "Orang Selangor" },
+          { hanzi: "吉打人", pinyin: "Jídǎ rén", bm: "Orang Kedah" },
+          { hanzi: "砂拉越人", pinyin: "Shālāyuè rén", bm: "Orang Sarawak" },
+          { hanzi: "柔佛人", pinyin: "Róufó rén", bm: "Orang Johor" }
+        ],
+        trap: "Gǔjìn (Kuching) di Shālāyuè (Sarawak)!" },
+
+      { id: 25, sec: "E", dlg: "D1", ans: 3,
+        question: { hanzi: "现在几点？", pinyin: "Xiànzài jǐ diǎn?", bm: "Sekarang pukul berapa?" },
+        options: [
+          { hanzi: "中午十二点半", pinyin: "zhōngwǔ shí'èr diǎn bàn", bm: "12:30 tengah hari" },
+          { hanzi: "中午十二点一刻", pinyin: "zhōngwǔ shí'èr diǎn yí kè", bm: "12:15 tengah hari" },
+          { hanzi: "晚上十二点三刻", pinyin: "wǎnshang shí'èr diǎn sān kè", bm: "12:45 tengah malam" },
+          { hanzi: "中午十二点三刻", pinyin: "zhōngwǔ shí'èr diǎn sān kè", bm: "12:45 tengah hari" }
+        ],
+        trap: "Audio sebut 'zhōngwǔ 12 diǎn 45 fēn' = 'zhōngwǔ 12 diǎn 3 kè' (bukan wǎnshang!)." },
+      { id: 26, sec: "E", dlg: "D1", ans: 2,
+        question: { hanzi: "茜蒂要去哪里？", pinyin: "Qiàndì yào qù nǎlǐ?", bm: "Siti hendak pergi ke mana?" },
+        options: [
+          { hanzi: "去六楼见经理", pinyin: "qù liù lóu jiàn jīnglǐ", bm: "Pergi tingkat 6 jumpa pengurus" },
+          { hanzi: "去九楼见老师", pinyin: "qù jiǔ lóu jiàn lǎoshī", bm: "Pergi tingkat 9 jumpa guru" },
+          { hanzi: "去六楼见老师", pinyin: "qù liù lóu jiàn lǎoshī", bm: "Pergi tingkat 6 jumpa guru" },
+          { hanzi: "去九楼见经理", pinyin: "qù jiǔ lóu jiàn jīnglǐ", bm: "Pergi tingkat 9 jumpa pengurus" }
+        ],
+        trap: "Bezakan liù lóu (6) vs jiǔ lóu (9) dan lǎoshī vs jīnglǐ." },
+      { id: 27, sec: "E", dlg: "D1", ans: 1,
+        question: { hanzi: "谁中午要去吃饭？", pinyin: "Shéi zhōngwǔ yào qù chīfàn?", bm: "Siapakah yang hendak pergi makan pada waktu tengah hari?" },
+        options: [
+          { hanzi: "老师", pinyin: "lǎoshī", bm: "Guru" },
+          { hanzi: "莫汉", pinyin: "Mòhàn", bm: "Mohan" },
+          { hanzi: "茜蒂", pinyin: "Qiàndì", bm: "Siti" },
+          { hanzi: "茜蒂和莫汉", pinyin: "Qiàndì hé Mòhàn", bm: "Siti dan Mohan" }
+        ],
+        trap: "Mohan ajak makan, Siti minta maaf ('duìbuqǐ') kerana perlu jumpa guru → hanya Mohan." },
+
+      { id: 28, sec: "E", dlg: "D2", ans: 3,
+        question: { hanzi: "谁去艾丽丝的家吃饭？", pinyin: "Shéi qù Àilìsī de jiā chīfàn?", bm: "Siapakah yang pergi ke rumah Alice untuk makan?" },
+        options: [
+          { hanzi: "茜蒂", pinyin: "Qiàndì", bm: "Siti" },
+          { hanzi: "莫汉", pinyin: "Mòhàn", bm: "Mohan" },
+          { hanzi: "哈山", pinyin: "Hāshān", bm: "Hassan" },
+          { hanzi: "赛夫", pinyin: "Sàifū", bm: "Saiful" }
+        ],
+        trap: "Alice berkata: 'Sàifū, xièxie nǐ. Huānyíng nǐ lái wǒ de jiā chīfàn.'" },
+      { id: 29, sec: "E", dlg: "D2", ans: 3,
+        question: { hanzi: "艾丽丝的家有几个人？", pinyin: "Àilìsī de jiā yǒu jǐ ge rén?", bm: "Keluarga Alice ada berapa orang?" },
+        options: [
+          { hanzi: "三个人", pinyin: "sān ge rén", bm: "3 orang" },
+          { hanzi: "四个人", pinyin: "sì ge rén", bm: "4 orang" },
+          { hanzi: "五个人", pinyin: "wǔ ge rén", bm: "5 orang" },
+          { hanzi: "六个人", pinyin: "liù ge rén", bm: "6 orang" }
+        ],
+        trap: "Ayah (1) + Ibu (1) + 1 Kakak (1) + 2 Adik lelaki (2) + Saya (1) = 6 orang!" },
+      { id: 30, sec: "E", dlg: "D2", ans: 1,
+        question: { hanzi: "艾丽丝的爸爸在哪里工作？", pinyin: "Àilìsī de bàba zài nǎlǐ gōngzuò?", bm: "Di manakah ayah Alice bekerja?" },
+        options: [
+          { hanzi: "购物中心", pinyin: "gòuwù zhōngxīn", bm: "Pusat beli-belah" },
+          { hanzi: "吉隆坡医院", pinyin: "Jílóngpō yīyuàn", bm: "Hospital Kuala Lumpur" },
+          { hanzi: "银行", pinyin: "yínháng", bm: "Bank" },
+          { hanzi: "佳雅公司", pinyin: "Jiāyǎ Gōngsī", bm: "Syarikat Jaya" }
+        ],
+        trap: "Tā zài Jílóngpō yīyuàn gōngzuò = Hospital Kuala Lumpur." }
+    ]
+  }
+};
+
+const SECTION_META = {
+  A: { title: "Bahagian A: Pilih Makna Kosa Kata (Q1–Q6)", desc: "Read the Malay word, then listen to the 4 Mandarin options (A–D) played twice and select the matching meaning." },
+  B: { title: "Bahagian B: Soalan Betul atau Salah (Q7–Q12)", desc: "Listen to each Mandarin statement twice. Choose (A) 对 duì (Betul) or (B) 错 cuò (Salah). Watch for logic, gender, phone prefix, and age traps!" },
+  C: { title: "Bahagian C: Soalan Terjemahan (Q13–Q18)", desc: "Read the Malay sentence first, spot 3–4 keywords, then listen to 4 very similar Mandarin sentences (A–D) played twice." },
+  D: { title: "Bahagian D: Soal Jawab (Q19–Q24)", desc: "Listen to the Mandarin question and 4 answers (A–D) played twice. Pay attention to date math, sibling ages/birth years, and city–state pairs!" },
+  E: { title: "Bahagian E: Soalan Kefahaman — Dialog 1 & 2 (Q25–Q30)", desc: "Play each dialogue twice while taking notes on your scratchpad, then play and answer its 3 comprehension questions." }
+};
+
+const WARMUP_GROUPS = [
+  {
+    title: "Confusable Numbers (sì vs shí, 12 vs 20, 6 vs 9)",
+    items: [
+      ["四 (sì = 4)", "四"], ["十 (shí = 10)", "十"], ["十四 (shísì = 14)", "十四"], ["四十 (sìshí = 40)", "四十"],
+      ["十二 (shí'èr = 12)", "十二"], ["二十 (èrshí = 20)", "二十"], ["十六 (shíliù = 16)", "十六"], ["十七 (shíqī = 17)", "十七"],
+      ["六楼 (liù lóu = 6F)", "六楼"], ["九楼 (jiǔ lóu = 9F)", "九楼"]
+    ]
+  },
+  {
+    title: "Clock Conversions (fēn ↔ kè / bàn)",
+    items: [
+      ["三点十五分 (3:15)", "下午三点十五分"], ["三点一刻 (3:15)", "下午三点一刻"],
+      ["十二点三十分 (12:30)", "中午十二点三十分"], ["十二点半 (12:30)", "中午十二点半"],
+      ["十二点四十五分 (12:45)", "中午十二点四十五分"], ["十二点三刻 (12:45)", "中午十二点三刻"]
+    ]
+  },
+  {
+    title: "4 Negation Words (Section A & C Trap)",
+    items: [
+      ["不是 (bú shì = bukan)", "不是"], ["不在 (bú zài = tiada di tempat)", "不在"],
+      ["没有 (méiyǒu = tiada milik)", "没有"], ["还没有 (hái méiyǒu = belum lagi)", "还没有"]
+    ]
+  },
+  {
+    title: "Days of the Week & Relative Time",
+    items: [
+      ["星期一 (Isnin)", "星期一"], ["星期二 (Selasa)", "星期二"], ["星期三 (Rabu)", "星期三"],
+      ["星期四 (Khamis)", "星期四"], ["星期五 (Jumaat)", "星期五"], ["星期六 (Sabtu)", "星期六"],
+      ["星期日 (Ahad)", "星期日"], ["昨天 (semalam)", "昨天"], ["今天 (hari ini)", "今天"], ["明天 (esok)", "明天"]
+    ]
+  },
+  {
+    title: "Family & Relationships",
+    items: [
+      ["哥哥 (abang)", "哥哥"], ["弟弟 (adik lelaki)", "弟弟"], ["姐姐 (kakak)", "姐姐"], ["妹妹 (adik perempuan)", "妹妹"],
+      ["儿子 (anak lelaki)", "儿子"], ["女儿 (anak perempuan)", "女儿"], ["男朋友 (teman lelaki)", "男朋友"], ["女朋友 (teman wanita)", "女朋友"]
+    ]
+  },
+  {
+    title: "Malaysian States, Cities & Workplaces",
+    items: [
+      ["莎阿南 (Shah Alam)", "莎阿南"], ["雪兰莪人 (Selangor)", "雪兰莪人"], ["古晋 (Kuching)", "古晋"], ["砂拉越人 (Sarawak)", "砂拉越人"],
+      ["吉隆坡医院 (HKL)", "吉隆坡医院"], ["警察局 (Balai polis)", "警察局"], ["图书馆 (Perpustakaan)", "图书馆"], ["办公室 (Pejabat)", "办公室"]
+    ]
+  }
+];
+
+// ============================================================================
+// STATE
+// ============================================================================
+let state = {
+  setId: "set1",
+  mode: "exam",         // 'exam' | 'practice'
+  blind: true,          // true = hide spoken text during test
+  activeSec: "ALL",     // 'ALL' | 'A' | 'B' | 'C' | 'D' | 'E' | 'WARMUP'
+  answers: {},          // { qId: optionIdx }
+  checked: {},          // { qId: true } (practice mode instant check)
+  revealed: {},         // { key: true } (transcript reveal)
+  playCounts: {},       // { key: count }
+  submitted: false,
+  retryOnlyWrong: false,
+  wrongIds: new Set(),
+  speed: 0.88,
+  voices: [],
+  selectedVoiceURI: "__ONLINE_HD__",
+  timerSec: 50 * 60,
+  timerRunning: false,
+  timerInterval: null
+};
+
+let playbackToken = 0;
+let activeSpeakingKey = null;
+const sharedAudioEl = new Audio();
+sharedAudioEl.preload = "auto";
+sharedAudioEl.referrerPolicy = "no-referrer";
+let preferredMp3Provider = 0; // 0 = Youdao Mandarin HD, 1 = Google Translate zh-CN
+const activeUtterances = new Set();
+
+// ============================================================================
+// SPEECH ENGINE (Online HD Mandarin MP3 + Fixed Browser Web Speech Fallback)
+// ============================================================================
+function isMandarinVoice(v) {
+  const lang = (v.lang || "").toLowerCase();
+  const name = (v.name || "").toLowerCase();
+  if (/^(zh|cmn)([-_]|$)/.test(lang)) return true;
+  if (/chinese|mandarin|普通话|國語|国语|tingting|ting-ting|meijia|mei-jia|sinji|sin-ji|xiaoxiao|yunxi|yating|hanhan/.test(name)) {
+    return true;
+  }
+  return false;
+}
+
+function loadVoices() {
+  const sel = document.getElementById("voiceSelect");
+  const synth = window.speechSynthesis;
+  const all = synth ? synth.getVoices() : [];
+  const zh = all.filter(isMandarinVoice);
+
+  // Prioritize network/neural Mandarin voices (Google / Microsoft) over macOS local stubs
+  zh.sort((a, b) => {
+    const score = v => {
+      let s = 0;
+      const n = (v.name || "").toLowerCase();
+      const l = (v.lang || "").toLowerCase();
+      if (/google/.test(n) && /zh[-_]cn/.test(l)) s += 80;
+      if (/microsoft.*(xiaoxiao|yunxi|xiaoyi|yunjian|hsiaochen)/.test(n)) s += 75;
+      if (/zh[-_]cn/.test(l)) s += 40;
+      if (/zh[-_]sg|zh[-_]my/.test(l)) s += 30;
+      if (/ting/.test(n)) s += 25;
+      if (/zh[-_]tw/.test(l)) s += 20;
+      if (/mei/.test(n)) s += 15;
+      if (/zh[-_]hk/.test(l)) s += 5;
+      return s;
+    };
+    return score(b) - score(a);
+  });
+
+  state.voices = zh;
+  sel.innerHTML = "";
+
+  // Always offer Online HD Mandarin MP3 first (immune to macOS/Chrome silent Chinese voice bug)
+  const hdOpt = document.createElement("option");
+  hdOpt.value = "__ONLINE_HD__";
+  hdOpt.textContent = "Online HD Mandarin MP3 (Recommended)";
+  sel.appendChild(hdOpt);
+
+  zh.forEach(v => {
+    const opt = document.createElement("option");
+    opt.value = v.voiceURI;
+    opt.textContent = `Offline: ${v.name} (${v.lang})`;
+    sel.appendChild(opt);
+  });
+
+  const validValues = new Set(["__ONLINE_HD__", ...zh.map(v => v.voiceURI)]);
+  if (!validValues.has(state.selectedVoiceURI)) {
+    state.selectedVoiceURI = "__ONLINE_HD__";
+  }
+  sel.value = state.selectedVoiceURI;
+  document.getElementById("voiceWarn").style.display = "none";
+}
+
+function showVoiceWarning(msg) {
+  const el = document.getElementById("voiceWarn");
+  el.textContent = msg;
+  el.style.display = "block";
+}
+
+function getChosenBrowserVoice() {
+  if (state.selectedVoiceURI === "__ONLINE_HD__") {
+    return state.voices[0] || null;
+  }
+  return state.voices.find(v => v.voiceURI === state.selectedVoiceURI) || state.voices[0] || null;
+}
+
+function stopAudio() {
+  playbackToken++;
+  try {
+    sharedAudioEl.onended = null;
+    sharedAudioEl.onerror = null;
+    sharedAudioEl.onplaying = null;
+    sharedAudioEl.pause();
+    sharedAudioEl.removeAttribute("src");
+    sharedAudioEl.load();
+  } catch (_) {}
+  if (window.speechSynthesis) {
+    window.speechSynthesis.cancel();
+  }
+  activeUtterances.clear();
+  activeSpeakingKey = null;
+  document.querySelectorAll(".q-card.speaking").forEach(el => el.classList.remove("speaking"));
+  document.querySelectorAll(".audio-status.live").forEach(el => {
+    el.classList.remove("live");
+    const k = el.dataset.statusKey;
+    el.textContent = formatPlayCount(k);
+  });
+}
+
+function waitMs(ms, token) {
+  return new Promise(resolve => {
+    setTimeout(() => resolve(token === playbackToken), ms);
+  });
+}
+
+function getMp3Urls(text) {
+  const q = encodeURIComponent(text);
+  const providers = [
+    `https://dict.youdao.com/dictvoice?audio=${q}&le=zh`,
+    `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=${q}`
+  ];
+  return preferredMp3Provider === 1 ? [providers[1], providers[0]] : providers;
+}
+
+function playAudioUrl(url, token, rate) {
+  return new Promise(resolve => {
+    if (token !== playbackToken) return resolve("cancelled");
+    const audio = sharedAudioEl;
+    audio.onended = null;
+    audio.onerror = null;
+    audio.onplaying = null;
+    try { audio.pause(); } catch (_) {}
+
+    audio.playbackRate = Math.max(0.65, Math.min(1.25, rate));
+    if ("preservesPitch" in audio) audio.preservesPitch = true;
+    if ("webkitPreservesPitch" in audio) audio.webkitPreservesPitch = true;
+
+    let settled = false;
+    let started = false;
+    const finish = result => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(loadTimer);
+      clearTimeout(maxTimer);
+      audio.onended = null;
+      audio.onerror = null;
+      audio.onplaying = null;
+      resolve(token !== playbackToken ? "cancelled" : result);
+    };
+
+    const loadTimer = setTimeout(() => {
+      if (!started) {
+        try { audio.pause(); } catch (_) {}
+        finish("error");
+      }
+    }, 4500);
+
+    const maxTimer = setTimeout(() => finish("ok"), 25000);
+
+    audio.onplaying = () => {
+      started = true;
+      audio.playbackRate = Math.max(0.65, Math.min(1.25, rate));
+    };
+    audio.onended = () => finish("ok");
+    audio.onerror = () => finish("error");
+
+    audio.src = url;
+    const p = audio.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => finish("error"));
+    }
+  });
+}
+
+function speakBrowserOnce(text, token, opts = {}) {
+  return new Promise(resolve => {
+    if (token !== playbackToken) return resolve(false);
+    const synth = window.speechSynthesis;
+    if (!synth) return resolve(false);
+
+    if (synth.paused) synth.resume();
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = getChosenBrowserVoice();
+    // NEVER assign a non-Mandarin voice — leave voice null and use zh-CN if none exist
+    if (voice && isMandarinVoice(voice)) {
+      u.voice = voice;
+      u.lang = voice.lang || "zh-CN";
+    } else {
+      u.lang = "zh-CN";
+    }
+    u.rate = opts.rate || state.speed;
+    u.pitch = opts.pitch || 1.0;
+
+    activeUtterances.add(u);
+    let settled = false;
+    const done = () => {
+      if (!settled) {
+        settled = true;
+        activeUtterances.delete(u);
+        resolve(token === playbackToken);
+      }
+    };
+    u.onend = done;
+    u.onerror = done;
+    synth.speak(u);
+    const estMs = Math.max(5000, text.length * 750);
+    setTimeout(done, estMs);
+  });
+}
+
+async function speakOnce(text, token, opts = {}) {
+  if (token !== playbackToken) return false;
+  const rate = opts.rate || state.speed;
+
+  if (state.selectedVoiceURI === "__ONLINE_HD__") {
+    const urls = getMp3Urls(text);
+    for (let i = 0; i < urls.length; i++) {
+      if (token !== playbackToken) return false;
+      const res = await playAudioUrl(urls[i], token, rate);
+      if (res === "cancelled") return false;
+      if (res === "ok") {
+        // Remember whichever provider succeeded first to avoid retry delay
+        if (i === 1) preferredMp3Provider = preferredMp3Provider === 0 ? 1 : 0;
+        return true;
+      }
+    }
+    // Offline fallback to browser Mandarin voice
+    showVoiceWarning("Online HD Mandarin audio could not be reached (offline or blocked). Falling back to your browser's offline Mandarin voice.");
+    return await speakBrowserOnce(text, token, opts);
+  }
+
+  return await speakBrowserOnce(text, token, opts);
+}
+
+async function runAudioSequence(key, segments, cardEl, repeatTwice, existingToken = null) {
+  let token;
+  if (existingToken !== null) {
+    if (existingToken !== playbackToken) return;
+    token = existingToken;
+  } else {
+    stopAudio();
+    token = playbackToken;
+  }
+
+  if (state.mode === "exam" && !state.submitted) {
+    const used = state.playCounts[key] || 0;
+    if (used >= 2) return;
+  }
+
+  activeSpeakingKey = key;
+  if (cardEl) cardEl.classList.add("speaking");
+
+  const statusEl = document.querySelector(`[data-status-key="${key}"]`);
+  const passes = repeatTwice ? 2 : 1;
+
+  for (let pass = 1; pass <= passes; pass++) {
+    if (token !== playbackToken) return;
+    if (state.mode === "exam" && !state.submitted) {
+      const used = state.playCounts[key] || 0;
+      if (used >= 2) break;
+      state.playCounts[key] = used + 1;
+    } else {
+      state.playCounts[key] = (state.playCounts[key] || 0) + 1;
+    }
+
+    if (statusEl) {
+      statusEl.classList.add("live");
+      statusEl.textContent = repeatTwice
+        ? `🔊 Playing (Pass ${pass} of 2)...`
+        : `🔊 Playing (Play #${state.playCounts[key]})...`;
+    }
+    updatePlayButtonsFor(key);
+
+    for (const seg of segments) {
+      if (token !== playbackToken) return;
+      if (seg.pause) {
+        const ok = await waitMs(seg.pause, token);
+        if (!ok) return;
+      } else {
+        const ok = await speakOnce(seg.text, token, { pitch: seg.pitch || 1.0, rate: seg.rate || state.speed });
+        if (!ok) return;
+        if (seg.afterPause) {
+          const ok2 = await waitMs(seg.afterPause, token);
+          if (!ok2) return;
+        }
+      }
+    }
+
+    if (pass < passes) {
+      if (statusEl) statusEl.textContent = "⏳ Pause before 2nd play...";
+      const ok = await waitMs(1600, token);
+      if (!ok) return;
+    }
+  }
+
+  if (token === playbackToken) {
+    activeSpeakingKey = null;
+    if (cardEl) cardEl.classList.remove("speaking");
+    if (statusEl) {
+      statusEl.classList.remove("live");
+      statusEl.textContent = formatPlayCount(key);
+    }
+    updatePlayButtonsFor(key);
+  }
+}
+
+function formatPlayCount(key) {
+  const c = state.playCounts[key] || 0;
+  if (state.mode === "exam" && !state.submitted) {
+    return c >= 2 ? "2 / 2 plays used (Exam limit)" : `${c} / 2 plays used`;
+  }
+  return c === 0 ? "Not played yet" : `Played ${c}×`;
+}
+
+function updatePlayButtonsFor(key) {
+  const c = state.playCounts[key] || 0;
+  const locked = state.mode === "exam" && !state.submitted && c >= 2;
+  document.querySelectorAll(`[data-play-key="${key}"]`).forEach(btn => {
+    btn.disabled = locked;
+  });
+}
+
+function buildQuestionSegments(q) {
+  const segs = [];
+  const letters = ["A", "B", "C", "D"];
+  if (q.sec === "A" || q.sec === "C") {
+    q.options.forEach((o, i) => {
+      segs.push({ text: `${letters[i]}，${o.speak || o.hanzi}`, afterPause: 780 });
+    });
+  } else if (q.sec === "B") {
+    segs.push({ text: q.statement.speak || q.statement.hanzi, afterPause: 450 });
+  } else if (q.sec === "D" || q.sec === "E") {
+    segs.push({ text: q.question.speak || q.question.hanzi, afterPause: 720 });
+    q.options.forEach((o, i) => {
+      segs.push({ text: `${letters[i]}，${o.speak || o.hanzi}`, afterPause: 680 });
+    });
+  }
+  return segs;
+}
+
+function buildDialogueSegments(dlg) {
+  const segs = [];
+  dlg.lines.forEach(line => {
+    // Slightly differentiate Speaker 1 vs Speaker 2 pitch so dialogue sounds natural
+    const pitch = line.spk === 1 ? 0.94 : 1.12;
+    segs.push({ text: line.hanzi, pitch, afterPause: 580 });
+  });
+  return segs;
+}
+
+// ============================================================================
+// RENDERING
+// ============================================================================
+function getCurrentSet() {
+  return SETS[state.setId];
+}
+
+function getVisibleQuestions() {
+  let qs = getCurrentSet().questions;
+  if (state.retryOnlyWrong) {
+    qs = qs.filter(q => state.wrongIds.has(q.id));
+  } else if (state.activeSec !== "ALL") {
+    qs = qs.filter(q => q.sec === state.activeSec);
+  }
+  return qs;
+}
+
+function renderAll() {
+  renderProgressAndNav();
+  renderScorePanel();
+  if (state.activeSec === "WARMUP") {
+    renderWarmup();
+  } else {
+    renderQuestions();
+  }
+}
+
+function renderProgressAndNav() {
+  const qs = getCurrentSet().questions;
+  const answeredCount = Object.keys(state.answers).length;
+  document.getElementById("progressPill").textContent = `${answeredCount} / ${qs.length} Answered`;
+  document.getElementById("modeBadge").textContent = state.submitted
+    ? "Graded"
+    : (state.mode === "exam" ? "Exam Mode (2×)" : "Practice Mode");
+
+  const grid = document.getElementById("navGrid");
+  grid.innerHTML = "";
+  qs.forEach(q => {
+    const b = document.createElement("button");
+    b.className = "nav-dot";
+    b.textContent = q.id;
+    const picked = state.answers[q.id];
+    const isEvaluated = state.submitted || state.checked[q.id];
+    if (isEvaluated && picked !== undefined) {
+      b.classList.add(picked === q.ans ? "correct" : "wrong");
+    } else if (isEvaluated) {
+      b.classList.add("wrong");
+    } else if (picked !== undefined) {
+      b.classList.add("answered");
+    }
+    b.onclick = () => {
+      if (state.activeSec === "WARMUP" || (state.activeSec !== "ALL" && state.activeSec !== q.sec)) {
+        state.activeSec = "ALL";
+        state.retryOnlyWrong = false;
+        syncTabs();
+        renderQuestions();
+      }
+      const el = document.getElementById(`q-card-${q.id}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    grid.appendChild(b);
+  });
+
+  document.getElementById("retryWrongBtn").style.display =
+    (state.submitted && state.wrongIds.size > 0) ? "inline-flex" : "none";
+}
+
+function renderScorePanel() {
+  const box = document.getElementById("scoreContainer");
+  if (!state.submitted) {
+    box.innerHTML = "";
+    return;
+  }
+  const qs = getCurrentSet().questions;
+  let totalCorrect = 0;
+  const secScores = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+  qs.forEach(q => {
+    if (state.answers[q.id] === q.ans) {
+      totalCorrect++;
+      secScores[q.sec]++;
+    }
+  });
+  const pct = Math.round((totalCorrect / qs.length) * 100);
+  let verdict = "Keep drilling — review the yellow Trap notes below and retry your missed questions!";
+  if (totalCorrect >= 27) verdict = "Exam-ready! Strong listening accuracy across all sections.";
+  else if (totalCorrect >= 22) verdict = "Solid score! Focus on the section(s) below 5/6 to hit 27+.";
+
+  box.innerHTML = `
+    <div class="score-panel">
+      <div class="score-top">
+        <div>
+          <div style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em; opacity:0.85;">${getCurrentSet().name} — Result</div>
+          <div class="score-big">${totalCorrect} / ${qs.length} <span style="font-size:1.2rem; font-weight:600; opacity:0.9;">(${pct}%)</span></div>
+          <div style="font-size:0.88rem; margin-top:4px; opacity:0.95;">${verdict}</div>
+        </div>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          ${state.wrongIds.size > 0 ? `<button class="btn btn-sm" id="scoreRetryBtn">Retry ${state.wrongIds.size} Missed Qs</button>` : ""}
+          <button class="btn btn-sm" id="scoreResetBtn">Retake Full Set</button>
+        </div>
+      </div>
+      <div class="breakdown">
+        ${["A","B","C","D","E"].map(s => `
+          <div class="b-item">
+            <strong>${secScores[s]} / 6</strong>
+            <span>Section ${s}</span>
+          </div>
+        `).join("")}
+      </div>
+    </div>
+  `;
+  const rb = document.getElementById("scoreRetryBtn");
+  if (rb) rb.onclick = startRetryWrong;
+  document.getElementById("scoreResetBtn").onclick = resetSet;
+}
+
+function renderWarmup() {
+  const container = document.getElementById("mainContainer");
+  container.innerHTML = `
+    <div class="section-banner">
+      <h2>Ear Warm-Up Drills — Tap Any Item to Hear Mandarin</h2>
+      <p>Click through these high-frequency confusable pairs right before starting the mock exam so your ear locks onto the exact sounds and tones.</p>
+    </div>
+    <div class="warmup-grid">
+      ${WARMUP_GROUPS.map(g => `
+        <div class="warmup-card">
+          <h4>${g.title}</h4>
+          <div class="chip-list">
+            ${g.items.map(([label, speak]) => `
+              <button class="chip" data-speak="${speak}">🔊 ${label}</button>
+            `).join("")}
+          </div>
+        </div>
+      `).join("")}
+    </div>
+  `;
+  container.querySelectorAll(".chip").forEach(btn => {
+    btn.onclick = () => {
+      stopAudio();
+      const token = playbackToken;
+      speakOnce(btn.dataset.speak, token);
+    };
+  });
+}
+
+function renderQuestions() {
+  const container = document.getElementById("mainContainer");
+  container.innerHTML = "";
+  const qs = getVisibleQuestions();
+  const set = getCurrentSet();
+
+  if (state.retryOnlyWrong) {
+    const banner = document.createElement("div");
+    banner.className = "section-banner";
+    banner.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div>
+          <h2>Retrying Missed Questions (${qs.length} remaining)</h2>
+          <p>Listen carefully to each missed question and check the Trap notes after answering.</p>
+        </div>
+        <button class="btn btn-sm" id="exitRetryBtn">Show All 30</button>
+      </div>
+    `;
+    container.appendChild(banner);
+    banner.querySelector("#exitRetryBtn").onclick = () => {
+      state.retryOnlyWrong = false;
+      renderAll();
+    };
+  }
+
+  let lastSec = null;
+  let shownDlg = {};
+
+  qs.forEach(q => {
+    if (q.sec !== lastSec) {
+      lastSec = q.sec;
+      const sb = document.createElement("div");
+      sb.className = "section-banner";
+      sb.innerHTML = `<h2>${SECTION_META[q.sec].title}</h2><p>${SECTION_META[q.sec].desc}</p>`;
+      container.appendChild(sb);
+    }
+
+    if (q.dlg && !shownDlg[q.dlg]) {
+      shownDlg[q.dlg] = true;
+      container.appendChild(buildDialogueBox(q.dlg, set.dialogues[q.dlg]));
+    }
+
+    container.appendChild(buildQuestionCard(q));
+  });
+}
+
+function buildDialogueBox(dlgKey, dlg) {
+  const div = document.createElement("div");
+  div.className = "dialogue-box";
+  const playKey = `DLG_${dlgKey}`;
+  const isRevealed = state.submitted || state.revealed[playKey];
+  const locked = state.mode === "exam" && !state.submitted && (state.playCounts[playKey] || 0) >= 2;
+
+  div.innerHTML = `
+    <h3>🎧 ${dlg.title}</h3>
+    <p style="margin:0; font-size:0.83rem; color:#78350f;">Listen to the conversation twice (just like the exam) and jot down times, floors, family counts, and workplaces on your scratchpad.</p>
+    <div class="dialogue-actions">
+      <button class="btn btn-sm btn-primary" data-play-key="${playKey}" ${locked ? "disabled" : ""} id="play2_${playKey}">▶ Play Dialogue 2× (Exam)</button>
+      <button class="btn btn-sm" data-play-key="${playKey}" ${locked ? "disabled" : ""} id="play1_${playKey}">▶ Play 1×</button>
+      ${state.mode === "practice" && !state.submitted ? `<button class="btn btn-sm" id="rev_${playKey}">${isRevealed ? "Hide Script" : "Show Script"}</button>` : ""}
+      <span class="audio-status" data-status-key="${playKey}">${formatPlayCount(playKey)}</span>
+    </div>
+    ${isRevealed ? `
+      <div class="transcript-box" style="margin-top:10px;">
+        ${dlg.lines.map(l => `
+          <div style="margin-bottom:6px;">
+            <strong>${l.name}:</strong> ${l.hanzi}
+            <div class="pinyin">${l.pinyin}</div>
+            <div class="bm">${l.bm}</div>
+          </div>
+        `).join("")}
+      </div>
+    ` : ""}
+  `;
+
+  div.querySelector(`#play2_${playKey}`).onclick = () => runAudioSequence(playKey, buildDialogueSegments(dlg), null, true);
+  div.querySelector(`#play1_${playKey}`).onclick = () => runAudioSequence(playKey, buildDialogueSegments(dlg), null, false);
+  const revBtn = div.querySelector(`#rev_${playKey}`);
+  if (revBtn) {
+    revBtn.onclick = () => {
+      state.revealed[playKey] = !state.revealed[playKey];
+      renderQuestions();
+    };
+  }
+  return div;
+}
+
+function buildQuestionCard(q) {
+  const card = document.createElement("div");
+  card.className = "q-card";
+  card.id = `q-card-${q.id}`;
+
+  const playKey = `Q_${q.id}`;
+  const picked = state.answers[q.id];
+  const isEvaluated = state.submitted || state.checked[q.id];
+  const showFullText = isEvaluated || !state.blind || state.revealed[playKey];
+  const locked = state.mode === "exam" && !state.submitted && (state.playCounts[playKey] || 0) >= 2;
+
+  if (isEvaluated) {
+    card.classList.add(picked === q.ans ? "correct" : "wrong");
+  }
+
+  // Prompt text shown above audio
+  let promptHTML = "";
+  if (q.sec === "A") {
+    promptHTML = `<div class="q-prompt">Malay Word: <span style="color:var(--primary);">${q.promptBM}</span></div>`;
+  } else if (q.sec === "C") {
+    promptHTML = `<div class="q-prompt">${q.promptBM}</div>`;
+  } else if (q.sec === "B") {
+    promptHTML = showFullText
+      ? `<div class="q-prompt">${q.statement.hanzi}<div class="pinyin" style="font-size:0.9rem;">${q.statement.pinyin}</div></div>`
+      : `<div class="q-prompt audio-only">Listen to the Mandarin statement and choose Betul (对) or Salah (错).</div>`;
+  } else {
+    promptHTML = showFullText
+      ? `<div class="q-prompt">${q.question.hanzi}<div class="pinyin" style="font-size:0.9rem;">${q.question.pinyin}</div></div>`
+      : `<div class="q-prompt audio-only">Listen to the Mandarin question and spoken options A–D.</div>`;
+  }
+
+  // Options list
+  const letters = ["A", "B", "C", "D"];
+  let optionsData = q.sec === "B"
+    ? [
+        { hanzi: "对", pinyin: "duì", bm: "Betul (True)" },
+        { hanzi: "错", pinyin: "cuò", bm: "Salah (False)" }
+      ]
+    : q.options;
+
+  const optsHTML = optionsData.map((o, idx) => {
+    let cls = "opt";
+    if (isEvaluated) {
+      if (idx === q.ans) cls += " correct-ans";
+      else if (idx === picked) cls += " wrong-ans";
+    } else if (idx === picked) {
+      cls += " selected";
+    }
+
+    let labelHTML = "";
+    if (q.sec === "B") {
+      labelHTML = `<strong>${o.hanzi} (${o.pinyin})</strong> — ${o.bm}`;
+    } else if (showFullText) {
+      labelHTML = `<div>${o.hanzi} <span class="pinyin">(${o.pinyin})</span></div>${isEvaluated ? `<div class="bm">${o.bm}</div>` : ""}`;
+    } else {
+      labelHTML = `<span style="color:var(--muted);">Option ${letters[idx]} — Listen to audio</span>`;
+    }
+
+    return `
+      <button type="button" class="${cls}" data-opt-idx="${idx}" ${state.submitted ? "disabled" : ""}>
+        <span class="opt-letter">${letters[idx]}</span>
+        <span class="opt-text">${labelHTML}</span>
+      </button>
+    `;
+  }).join("");
+
+  // Evaluation / transcript box
+  let feedbackHTML = "";
+  if (isEvaluated) {
+    const isRight = picked === q.ans;
+    const statusBadge = isRight
+      ? `<span class="badge green">✓ Correct</span>`
+      : `<span class="badge red">✗ ${picked === undefined ? "Unanswered" : "Incorrect"} — Answer: ${letters[q.ans]}</span>`;
+
+    let extraTrans = "";
+    if (q.sec === "B") {
+      extraTrans = `<div><strong>Translation:</strong> ${q.statement.bm}</div>`;
+    } else if (q.sec === "D" || q.sec === "E") {
+      extraTrans = `<div><strong>Question Meaning:</strong> ${q.question.bm}</div>`;
+    }
+    feedbackHTML = `
+      <div class="transcript-box">
+        <div style="margin-bottom:6px;">${statusBadge}</div>
+        ${extraTrans}
+        <div class="trap"><strong>💡 Exam Trap / Explanation:</strong> ${q.trap}</div>
+      </div>
+    `;
+  }
+
+  card.innerHTML = `
+    <div class="q-header">
+      <div class="q-num">
+        <span>Question ${q.id}</span>
+        <span class="badge">Sec ${q.sec}</span>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        ${state.mode === "practice" && !state.submitted ? `
+          <button class="btn btn-sm" id="chk_${q.id}" ${picked === undefined ? "disabled" : ""}>Check Answer</button>
+          <button class="btn btn-sm" id="rev_${q.id}">${state.revealed[playKey] ? "Hide Text" : "Reveal Text"}</button>
+        ` : ""}
+      </div>
+    </div>
+    ${promptHTML}
+    <div class="audio-bar">
+      <button class="btn btn-sm btn-primary" data-play-key="${playKey}" ${locked ? "disabled" : ""} id="play2_${q.id}">▶ Play 2× (Exam)</button>
+      <button class="btn btn-sm" data-play-key="${playKey}" ${locked ? "disabled" : ""} id="play1_${q.id}">▶ Play 1×</button>
+      <span class="audio-status" data-status-key="${playKey}">${formatPlayCount(playKey)}</span>
+    </div>
+    <div class="options ${q.sec === "B" ? "two-col" : ""}">
+      ${optsHTML}
+    </div>
+    ${feedbackHTML}
+  `;
+
+  // Bind audio buttons
+  card.querySelector(`#play2_${q.id}`).onclick = () => runAudioSequence(playKey, buildQuestionSegments(q), card, true);
+  card.querySelector(`#play1_${q.id}`).onclick = () => runAudioSequence(playKey, buildQuestionSegments(q), card, false);
+
+  // Bind options
+  card.querySelectorAll(".opt").forEach(btn => {
+    btn.onclick = () => {
+      if (state.submitted) return;
+      state.answers[q.id] = Number(btn.dataset.optIdx);
+      if (state.checked[q.id]) delete state.checked[q.id];
+      const newCard = buildQuestionCard(q);
+      card.replaceWith(newCard);
+      renderProgressAndNav();
+    };
+  });
+
+  // Bind practice-mode buttons
+  const chkBtn = card.querySelector(`#chk_${q.id}`);
+  if (chkBtn) {
+    chkBtn.onclick = () => {
+      state.checked[q.id] = true;
+      const newCard = buildQuestionCard(q);
+      card.replaceWith(newCard);
+      renderProgressAndNav();
+    };
+  }
+  const revBtn = card.querySelector(`#rev_${q.id}`);
+  if (revBtn) {
+    revBtn.onclick = () => {
+      state.revealed[playKey] = !state.revealed[playKey];
+      const newCard = buildQuestionCard(q);
+      card.replaceWith(newCard);
+    };
+  }
+
+  return card;
+}
+
+// ============================================================================
+// AUTO-PLAY VISIBLE SECTION (Realistic Continuous Exam Flow)
+// ============================================================================
+async function autoPlayVisible() {
+  if (state.activeSec === "WARMUP") return;
+  stopAudio();
+  const token = playbackToken;
+  const qs = getVisibleQuestions();
+  const set = getCurrentSet();
+  const playedDlgs = {};
+
+  for (const q of qs) {
+    if (token !== playbackToken) return;
+    if (q.dlg && !playedDlgs[q.dlg]) {
+      playedDlgs[q.dlg] = true;
+      const dKey = `DLG_${q.dlg}`;
+      const dEl = document.getElementById(`play2_${dKey}`);
+      if (dEl) dEl.scrollIntoView({ behavior: "smooth", block: "center" });
+      await runAudioSequence(dKey, buildDialogueSegments(set.dialogues[q.dlg]), null, true, token);
+      if (token !== playbackToken) return;
+      const ok = await waitMs(1800, token);
+      if (!ok) return;
+    }
+
+    const card = document.getElementById(`q-card-${q.id}`);
+    if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+    await runAudioSequence(`Q_${q.id}`, buildQuestionSegments(q), card, true, token);
+    if (token !== playbackToken) return;
+    const ok = await waitMs(2200, token);
+    if (!ok) return;
+  }
+}
+
+// ============================================================================
+// ACTIONS & TIMER
+// ============================================================================
+function submitExam() {
+  stopAudio();
+  stopTimer();
+  const qs = getCurrentSet().questions;
+  const unanswered = qs.length - Object.keys(state.answers).length;
+  if (unanswered > 0 && !confirm(`You still have ${unanswered} unanswered question(s). Submit and grade now?`)) {
+    return;
+  }
+  state.submitted = true;
+  state.wrongIds = new Set();
+  qs.forEach(q => {
+    if (state.answers[q.id] !== q.ans) state.wrongIds.add(q.id);
+  });
+  state.retryOnlyWrong = false;
+  if (state.activeSec === "WARMUP") {
+    state.activeSec = "ALL";
+    syncTabs();
+  }
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startRetryWrong() {
+  stopAudio();
+  state.submitted = false;
+  state.retryOnlyWrong = true;
+  state.wrongIds.forEach(id => {
+    delete state.answers[id];
+    delete state.checked[id];
+    delete state.playCounts[`Q_${id}`];
+  });
+  state.activeSec = "ALL";
+  syncTabs();
+  renderAll();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetSet() {
+  stopAudio();
+  stopTimer();
+  state.answers = {};
+  state.checked = {};
+  state.revealed = {};
+  state.playCounts = {};
+  state.submitted = false;
+  state.retryOnlyWrong = false;
+  state.wrongIds = new Set();
+  state.timerSec = 50 * 60;
+  updateTimerUI();
+  renderAll();
+}
+
+function updateTimerUI() {
+  const m = String(Math.floor(state.timerSec / 60)).padStart(2, "0");
+  const s = String(state.timerSec % 60).padStart(2, "0");
+  const pill = document.getElementById("timerPill");
+  pill.textContent = `${m}:${s}`;
+  pill.classList.toggle("running", state.timerRunning);
+  pill.classList.toggle("low", state.timerSec <= 300);
+  document.getElementById("timerToggleBtn").textContent = state.timerRunning ? "Pause Timer" : "Start Timer";
+}
+
+function toggleTimer() {
+  if (state.timerRunning) {
+    stopTimer();
+  } else {
+    state.timerRunning = true;
+    updateTimerUI();
+    state.timerInterval = setInterval(() => {
+      if (state.timerSec > 0) {
+        state.timerSec--;
+        updateTimerUI();
+      } else {
+        stopTimer();
+        alert("Time's up (50 minutes)! Click Submit & Grade to see your score.");
+      }
+    }, 1000);
+  }
+}
+
+function stopTimer() {
+  state.timerRunning = false;
+  if (state.timerInterval) clearInterval(state.timerInterval);
+  state.timerInterval = null;
+  updateTimerUI();
+}
+
+function syncTabs() {
+  document.querySelectorAll("#sectionTabs .tab").forEach(t => {
+    t.classList.toggle("active", t.dataset.sec === state.activeSec);
+  });
+}
+
+// ============================================================================
+// INIT EVENTS
+// ============================================================================
+document.getElementById("setSelect").onchange = e => {
+  state.setId = e.target.value;
+  resetSet();
+};
+
+document.querySelectorAll("#modeSegment button").forEach(btn => {
+  btn.onclick = () => {
+    state.mode = btn.dataset.mode;
+    document.querySelectorAll("#modeSegment button").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  };
+});
+
+document.querySelectorAll("#blindSegment button").forEach(btn => {
+  btn.onclick = () => {
+    state.blind = btn.dataset.blind === "true";
+    document.querySelectorAll("#blindSegment button").forEach(b => b.classList.toggle("active", b === btn));
+    renderAll();
+  };
+});
+
+document.getElementById("voiceSelect").onchange = e => {
+  state.selectedVoiceURI = e.target.value;
+};
+
+document.getElementById("speedRange").oninput = e => {
+  state.speed = Number(e.target.value);
+  document.getElementById("speedVal").textContent = `${state.speed.toFixed(2)}x`;
+};
+
+document.getElementById("testVoiceBtn").onclick = async () => {
+  stopAudio();
+  const token = playbackToken;
+  const ok = await speakOnce("A，办公室。", token);
+  if (ok && token === playbackToken) {
+    await waitMs(450, token);
+    await speakOnce("B，图书馆。", token);
+  }
+};
+
+document.getElementById("resetBtn").onclick = () => {
+  if (Object.keys(state.answers).length === 0 || confirm("Reset all answers and audio play counts for this set?")) {
+    resetSet();
+  }
+};
+
+document.getElementById("stopAudioBtn").onclick = stopAudio;
+document.getElementById("submitExamBtn").onclick = submitExam;
+document.getElementById("timerToggleBtn").onclick = toggleTimer;
+document.getElementById("playCurrentSectionBtn").onclick = autoPlayVisible;
+document.getElementById("retryWrongBtn").onclick = startRetryWrong;
+document.getElementById("clearNotesBtn").onclick = () => {
+  document.getElementById("scratchpad").value = "";
+};
+
+document.querySelectorAll("#sectionTabs .tab").forEach(tab => {
+  tab.onclick = () => {
+    stopAudio();
+    state.activeSec = tab.dataset.sec;
+    state.retryOnlyWrong = false;
+    syncTabs();
+    renderAll();
+  };
+});
+
+if (window.speechSynthesis) {
+  loadVoices();
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+updateTimerUI();
+renderAll();
+</script>
+</body>
+</html>
